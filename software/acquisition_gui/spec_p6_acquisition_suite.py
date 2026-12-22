@@ -1,5 +1,5 @@
 """
-@file spec_p6_gui.py
+@file spec_p6_acquisition_suite.py
 @author Andrés Navarro
 @brief Master GUI Application - SPEC-P6 System
 @details Graphical user interface for real-time telemetry, synchronization, 
@@ -52,15 +52,14 @@ CALIBRATION_TIMEOUT_MS = 30_000
 
 SLAVE_LOCATIONS = {
     "1": "Retroauricular", "Slave1": "Retroauricular",
-    "2": "Muñeca", "Slave2": "Muñeca",
-    "3": "Dedo Índice", "Slave3": "Dedo índice"
+    "2": "Wrist", "Slave2": "Wrist",
+    "3": "Index Finger", "Slave3": "Index Finger"
 }
 
 LOCATION_ACCENT = {
     "Retroauricular": "#8B5CF6", 
-    "Muñeca": "#3B82F6",         
-    "Dedo Índice": "#10B981",    
-    "Dedo índice": "#10B981",
+    "Wrist": "#3B82F6",         
+    "Index Finger": "#10B981",
 }
 DEFAULT_ACCENT = "#6B7280"
 
@@ -94,15 +93,15 @@ class BatteryWidget(QWidget):
         super().__init__(parent)
         self.setFixedSize(54, 24)
         self.pct = 0; self.is_valid = False
-        self.setToolTip("Sin datos de batería")
+        self.setToolTip("No battery data")
 
     def set_value(self, voltage_mv):
         if voltage_mv <= 0:
-            self.is_valid = False; self.setToolTip("Sin datos"); self.update(); return
+            self.is_valid = False; self.setToolTip("No data"); self.update(); return
         self.is_valid = True
         v = voltage_mv / 1000.0
         self.pct = lipo_voltage_to_percent(v)
-        self.setToolTip(f"Voltaje: {v:.2f} V ({self.pct}%)"); self.update()
+        self.setToolTip(f"Voltage: {v:.2f} V ({self.pct}%)"); self.update()
 
     def paintEvent(self, event):
         painter = QPainter(self); painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -260,7 +259,7 @@ class SlaveCard(QWidget):
         self._build()
 
     def _build(self):
-        loc_name = SLAVE_LOCATIONS.get(str(self.slave_id), "Sensor Genérico")
+        loc_name = SLAVE_LOCATIONS.get(str(self.slave_id), "Generic Sensor")
         accent = LOCATION_ACCENT.get(loc_name, DEFAULT_ACCENT)
         self.accent_color = accent
 
@@ -298,7 +297,7 @@ class SlaveCard(QWidget):
         hr_row.addWidget(self.l_hr_icon); hr_row.addWidget(self.l_hr_value); hr_row.addWidget(self.l_hr_unit); hr_row.addStretch()
 
         hr_status_col = QVBoxLayout()
-        self.l_hr_status = QLabel("Buscando señal…"); self.l_hr_status.setFont(QFont("Segoe UI", 10)); self.l_hr_status.setStyleSheet("color: #000000; font-weight: 800; border: none; background: transparent;"); self.l_hr_status.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.l_hr_status = QLabel("Searching signal..."); self.l_hr_status.setFont(QFont("Segoe UI", 10)); self.l_hr_status.setStyleSheet("color: #000000; font-weight: 800; border: none; background: transparent;"); self.l_hr_status.setAlignment(Qt.AlignmentFlag.AlignRight)
         self.hr_quality_bar = QProgressBar(); self.hr_quality_bar.setFixedSize(80, 8); self.hr_quality_bar.setTextVisible(False)
         self.hr_quality_bar.setStyleSheet("QProgressBar { border: 1px solid #CBD5E1; background: #F1F5F9; border-radius: 4px; } QProgressBar::chunk { background-color: #6B7280; border-radius: 3px; }")
         hr_status_col.addWidget(self.l_hr_status); hr_status_col.addWidget(self.hr_quality_bar)
@@ -332,14 +331,14 @@ class SlaveCard(QWidget):
         self.plot_ir.addItem(self.pulse_line_ir); self.plot_red.addItem(self.pulse_line_red)
 
         lay_time.addWidget(self.plot_ir); lay_time.addWidget(self.plot_red)
-        self.tabs.addTab(tab_time, "Dominio del Tiempo (PPG)")
+        self.tabs.addTab(tab_time, "Time Domain (PPG)")
 
         tab_welch = QWidget(); lay_welch = QVBoxLayout(tab_welch); lay_welch.setContentsMargins(8,8,8,8)
         self.plot_welch = pg.PlotWidget(); self.plot_welch.setMinimumHeight(260); self.plot_welch.showGrid(x=True, y=True, alpha=0.3)
         self.plot_welch.getAxis('bottom').setPen(pg.mkPen('#CBD5E1')); self.plot_welch.getAxis('left').setPen(pg.mkPen('#CBD5E1'))
         self.plot_welch.getAxis('bottom').setTextPen('#000000'); self.plot_welch.getAxis('left').setTextPen('#000000')
-        self.plot_welch.setLabel('bottom', 'Frecuencia (Hz)', color='#000000')
-        self.plot_welch.setLabel('left', 'Potencia Espectral (PSD Lineal)', color='#000000')
+        self.plot_welch.setLabel('bottom', 'Frequency (Hz)', color='#000000')
+        self.plot_welch.setLabel('left', 'Spectral Power (Linear PSD)', color='#000000')
         self.plot_welch.setXRange(0.1, 8.0) 
         
         self.c_welch_imu = self.plot_welch.plot(pen=pg.mkPen(C_IMU, width=1.5), fillLevel=0, fillBrush=(217, 119, 6, 40), name='PSD IMU (Ref)')
@@ -349,7 +348,7 @@ class SlaveCard(QWidget):
         self.hr_freq_line = pg.InfiniteLine(pos=1.0, angle=90, movable=False, pen=pg.mkPen('#10B981', width=2.0))
         self.plot_welch.addItem(self.hr_freq_line); self.hr_freq_line.setVisible(False)
 
-        lay_welch.addWidget(self.plot_welch); self.tabs.addTab(tab_welch, "Espectro Welch (Mitigación Artefactos)")
+        lay_welch.addWidget(self.plot_welch); self.tabs.addTab(tab_welch, "Welch Spectrum (Artifact Mitigation)")
         card_layout.addWidget(self.tabs, 1)
 
         imu_frame = QFrame(); imu_frame.setStyleSheet("background-color: #F8FAFC; border-radius: 8px; border: 1px solid #CBD5E1;")
@@ -359,8 +358,8 @@ class SlaveCard(QWidget):
             cap = QLabel(caption); cap.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold)); cap.setStyleSheet(f"color: {self.accent_color}; border: none; background: transparent;")
             val = QLabel("X: ---   Y: ---   Z: ---"); val.setFont(QFont("Consolas", 11, QFont.Weight.Bold)); val.setStyleSheet("color: #000000; border: none; background: transparent;")
             block.addWidget(cap); block.addWidget(val); return block, val
-        acc_block, self.lbl_acc = _imu_block("ACELERÓMETRO")
-        gyro_block, self.lbl_gyro = _imu_block("GIROSCOPIO")
+        acc_block, self.lbl_acc = _imu_block("ACCELEROMETER")
+        gyro_block, self.lbl_gyro = _imu_block("GYROSCOPE")
         imu_layout.addLayout(acc_block); imu_layout.addLayout(gyro_block)
         card_layout.addWidget(imu_frame)
 
@@ -386,9 +385,9 @@ class SlaveCard(QWidget):
             self.hr_miss_count += 1
             self.hr_quality_bar.setStyleSheet("QProgressBar::chunk { background-color: #9CA3AF; }")
             if self.hr_ema is not None and self.hr_miss_count <= 4:
-                self.l_hr_value.setText(f"{self.hr_ema:.0f}"); self.l_hr_status.setText("Señal débil"); self.l_hr_status.setStyleSheet("color: #F59E0B; font-weight: bold; border: none; background: transparent;")
+                self.l_hr_value.setText(f"{self.hr_ema:.0f}"); self.l_hr_status.setText("Weak signal"); self.l_hr_status.setStyleSheet("color: #F59E0B; font-weight: bold; border: none; background: transparent;")
             else:
-                self.hr_ema = None; self.l_hr_value.setText("--"); self.l_hr_status.setText("Buscando señal…"); self.l_hr_status.setStyleSheet("color: #000000; font-weight: bold; border: none; background: transparent;")
+                self.hr_ema = None; self.l_hr_value.setText("--"); self.l_hr_status.setText("Searching signal..."); self.l_hr_status.setStyleSheet("color: #000000; font-weight: bold; border: none; background: transparent;")
                 self.hr_freq_line.setVisible(False)
             return
 
@@ -397,7 +396,7 @@ class SlaveCard(QWidget):
         self.hr_freq_line.setPos(self.hr_ema / 60.0); self.hr_freq_line.setVisible(True)
 
         color = "#10B981" if sqi >= 0.85 else "#F59E0B"
-        self.l_hr_status.setText("Señal fuerte" if sqi >= 0.85 else "Señal aceptable")
+        self.l_hr_status.setText("Strong signal" if sqi >= 0.85 else "Acceptable signal")
         self.l_hr_status.setStyleSheet(f"color: {color}; font-weight: bold; border: none; background: transparent;")
         self.hr_quality_bar.setStyleSheet(f"QProgressBar::chunk {{ background-color: {color}; }}")
 
@@ -491,7 +490,7 @@ class SlaveCard(QWidget):
 class RecordConfigDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Configuración de Registro")
+        self.setWindowTitle("Recording Configuration")
         self.setModal(True); self._build()
     def _build(self):
         self.setStyleSheet("""
@@ -514,10 +513,10 @@ class RecordConfigDialog(QDialog):
         """)
         lay = QVBoxLayout(self); form = QFormLayout(); form.setSpacing(15)
         self.e_num, self.e_name = QLineEdit(), QLineEdit()
-        self.cb_stage = QComboBox(); self.cb_stage.addItems(["Sentado", "Parado", "2 km", "4 km", "8 km"])
+        self.cb_stage = QComboBox(); self.cb_stage.addItems(["Seated", "Standing", "2 km/h", "4 km/h", "8 km/h"])
         self.cb_time = QComboBox(); self.cb_time.addItems(["30 s", "1 min", "2 min"])
-        form.addRow("Número de sujeto:", self.e_num); form.addRow("Nombre:", self.e_name)
-        form.addRow("Etapa deportiva:", self.cb_stage); form.addRow("Tiempo:", self.cb_time)
+        form.addRow("Subject ID:", self.e_num); form.addRow("Name:", self.e_name)
+        form.addRow("Protocol stage:", self.cb_stage); form.addRow("Duration:", self.cb_time)
         lay.addLayout(form); lay.addItem(QSpacerItem(10, 20))
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.accepted.connect(self.accept); self.buttons.rejected.connect(self.reject)
@@ -529,18 +528,18 @@ class RecordConfigDialog(QDialog):
 class RecordPreviewDialog(QDialog):
     def __init__(self, parent, recorded: Dict[str, Dict[str, np.ndarray]], duration_s: float):
         super().__init__(parent)
-        self.setWindowTitle("Revisión de Señal Grabada")
+        self.setWindowTitle("Recorded Signal Review")
         self.resize(1000, 600); self.setModal(True); self.duration_s = float(duration_s); self._build(recorded)
     def _build(self, recorded):
         self.setStyleSheet("QDialog { background-color: #F8FAFC; color: #000000; font-family: 'Segoe UI'; }")
         lay = QVBoxLayout(self)
-        title = QLabel("Vista Previa de Datos Sincronizados")
+        title = QLabel("Synchronized Data Preview")
         title.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold)); title.setStyleSheet("color: #000000; margin-bottom: 15px;")
         lay.addWidget(title)
         scroll_area = QWidget(); scroll_area.setStyleSheet("background-color: transparent;")
         scroll_lay = QVBoxLayout(scroll_area)
         for sid, seg in recorded.items():
-            box = QGroupBox(f"Dispositivo: {sid}")
+            box = QGroupBox(f"Device: {sid}")
             box.setStyleSheet("QGroupBox { border: 2px solid #CBD5E1; border-radius: 8px; margin-top: 20px; background-color: #FFFFFF; color: #000000; font-weight: 800; }")
             v = QVBoxLayout(box)
             pw = pg.PlotWidget(axisItems={'bottom': OneDecimalAxis(orientation='bottom')}); pw.setMinimumHeight(160)
@@ -559,8 +558,8 @@ class RecordPreviewDialog(QDialog):
         scroll.setStyleSheet("QScrollArea { border: none; background-color: transparent; }")
         lay.addWidget(scroll, 1)
         self.buttons = QDialogButtonBox()
-        btn_cancel = self.buttons.addButton("Descartar", QDialogButtonBox.ButtonRole.RejectRole)
-        btn_save = self.buttons.addButton("Guardar CSV", QDialogButtonBox.ButtonRole.AcceptRole)
+        btn_cancel = self.buttons.addButton("Discard", QDialogButtonBox.ButtonRole.RejectRole)
+        btn_save = self.buttons.addButton("Save CSV", QDialogButtonBox.ButtonRole.AcceptRole)
         btn_cancel.setStyleSheet("background-color: #FEE2E2; border: 1px solid #FCA5A5; border-radius: 6px; padding: 10px 20px; color: #000000; font-weight: 800;")
         btn_save.setStyleSheet("background-color: #D1FAE5; border: 1px solid #6EE7B7; border-radius: 6px; padding: 10px 20px; color: #000000; font-weight: 800;")
         self.buttons.accepted.connect(self.accept); self.buttons.rejected.connect(self.reject)
@@ -589,7 +588,7 @@ class MainWindow(QMainWindow):
         self.countdown_value, self.frame_counter = 0, 0
 
         self._style(); self._build()
-        self.log_message("Sistema de Laboratorio Iniciado.")
+        self.log_message("Laboratory acquisition suite initialized.")
 
     def _style(self):
         self.setStyleSheet("""
@@ -670,23 +669,23 @@ class MainWindow(QMainWindow):
         title_row.addWidget(title); title_row.addWidget(version_pill); title_row.addStretch()
         sidebar_layout.addLayout(title_row)
 
-        com_box = QGroupBox("CONEXIÓN"); com_box.setObjectName("panel")
+        com_box = QGroupBox("CONNECTION"); com_box.setObjectName("panel")
         comL = QGridLayout(com_box); comL.setSpacing(12); comL.setContentsMargins(15,25,15,20)
         self.cb_port = QComboBox()
-        self.btn_refresh = QPushButton("Refrescar"); self.btn_refresh.clicked.connect(self.refresh_ports)
-        self.btn_conn = QPushButton("Conectar"); self.btn_conn.setObjectName("btnPrimary"); self.btn_conn.clicked.connect(self.toggle_conn)
+        self.btn_refresh = QPushButton("Refresh"); self.btn_refresh.clicked.connect(self.refresh_ports)
+        self.btn_conn = QPushButton("Connect"); self.btn_conn.setObjectName("btnPrimary"); self.btn_conn.clicked.connect(self.toggle_conn)
         comL.addWidget(self.cb_port, 0, 0, 1, 2); comL.addWidget(self.btn_refresh, 1, 0); comL.addWidget(self.btn_conn, 1, 1)
-        self.lbl_status = QLabel("<span style='color:#64748B;'>●</span> Desconectado"); self.lbl_status.setStyleSheet("font-weight: 800;")
+        self.lbl_status = QLabel("<span style='color:#64748B;'>●</span> Disconnected"); self.lbl_status.setStyleSheet("font-weight: 800;")
         comL.addWidget(self.lbl_status, 2, 0, 1, 2)
         sidebar_layout.addWidget(com_box)
           
-        cmd_box = QGroupBox("CONTROL MAESTRO"); cmd_box.setObjectName("panel")
+        cmd_box = QGroupBox("MASTER CONTROL"); cmd_box.setObjectName("panel")
         cmdL = QGridLayout(cmd_box); cmdL.setSpacing(12); cmdL.setContentsMargins(15,25,15,20)
-        self.btn_start = QPushButton("MONITOREAR"); self.btn_start.setObjectName("btnSuccess"); self.btn_start.clicked.connect(lambda: self.send_cmd('1'))
+        self.btn_start = QPushButton("MONITOR"); self.btn_start.setObjectName("btnSuccess"); self.btn_start.clicked.connect(lambda: self.send_cmd('1'))
         self.btn_stop  = QPushButton("STOP"); self.btn_stop.setObjectName("btnDanger"); self.btn_stop.clicked.connect(lambda: self.send_cmd('0'))
-        self.btn_calib = QPushButton("Calibrar Sensores"); self.btn_calib.setObjectName("btnInfo"); self.btn_calib.clicked.connect(lambda: self.send_cmd('3'))
-        self.btn_filter = QPushButton("Filtro y PSD (Activar)"); self.btn_filter.setObjectName("btnFilter"); self.btn_filter.setCheckable(True); self.btn_filter.clicked.connect(self.toggle_filter)
-        self.btn_record = QPushButton("NUEVO REGISTRO"); self.btn_record.setObjectName("btnPrimary"); self.btn_record.setMinimumHeight(55); self.btn_record.clicked.connect(self.open_record_dialog)
+        self.btn_calib = QPushButton("Calibrate Sensors"); self.btn_calib.setObjectName("btnInfo"); self.btn_calib.clicked.connect(lambda: self.send_cmd('3'))
+        self.btn_filter = QPushButton("Filter and PSD (Enable)"); self.btn_filter.setObjectName("btnFilter"); self.btn_filter.setCheckable(True); self.btn_filter.clicked.connect(self.toggle_filter)
+        self.btn_record = QPushButton("NEW RECORDING"); self.btn_record.setObjectName("btnPrimary"); self.btn_record.setMinimumHeight(55); self.btn_record.clicked.connect(self.open_record_dialog)
         cmdL.addWidget(self.btn_start, 0, 0); cmdL.addWidget(self.btn_stop, 0, 1)
         cmdL.addWidget(self.btn_calib, 1, 0, 1, 2); cmdL.addWidget(self.btn_filter, 2, 0, 1, 2); cmdL.addWidget(self.btn_record, 3, 0, 1, 2)
         sidebar_layout.addWidget(cmd_box)
@@ -708,7 +707,7 @@ class MainWindow(QMainWindow):
         top_bar.setGraphicsEffect(shadow_tb)
 
         top_bar_layout = QHBoxLayout(top_bar); top_bar_layout.setContentsMargins(20, 10, 20, 10)
-        self.btn_toggle_sidebar = QPushButton("☰ Menú Principal")
+        self.btn_toggle_sidebar = QPushButton("☰ Main Menu")
         self.btn_toggle_sidebar.setStyleSheet("QPushButton { background: transparent; color: #000000; border: none; font-size: 14px; font-weight: 800; } QPushButton:hover { color: #0EA5E9; }")
         self.btn_toggle_sidebar.clicked.connect(self.toggle_sidebar)
         top_bar_layout.addWidget(self.btn_toggle_sidebar); top_bar_layout.addStretch()
@@ -720,7 +719,7 @@ class MainWindow(QMainWindow):
         self.rec_panel = QGroupBox()
         self.rec_panel.setStyleSheet("QGroupBox { background-color: #FFFFFF; border: 2px solid #EF4444; border-radius: 10px; }")
         recL = QHBoxLayout(self.rec_panel); recL.setContentsMargins(20, 20, 20, 20)
-        self.lbl_rec_meta = QLabel("Preparando protocolo..."); self.lbl_rec_meta.setStyleSheet("font-size: 16px; font-weight: 900; color: #000000;")
+        self.lbl_rec_meta = QLabel("Preparing protocol..."); self.lbl_rec_meta.setStyleSheet("font-size: 16px; font-weight: 900; color: #000000;")
         self.lbl_countdown = QLabel(""); self.lbl_countdown.setStyleSheet("font-size: 18px; font-weight: 900; color: #EF4444;")
         self.lbl_biopac_status = QLabel("TRIG: LOW"); self.lbl_biopac_status.setStyleSheet("color: #000000; font-family: Consolas; font-weight: 900; padding: 6px 12px; border: 2px solid #CBD5E1; border-radius: 6px;")
         self.pbar = QProgressBar(); self.lbl_pct = QLabel("0%"); self.lbl_pct.setStyleSheet("font-family: Consolas; font-weight: 900; color: #000000;")
@@ -736,7 +735,7 @@ class MainWindow(QMainWindow):
         
         empty_widget = QWidget(); empty_lay = QVBoxLayout(empty_widget)
         empty_icon = QLabel("📡"); empty_icon.setFont(QFont("Segoe UI", 48)); empty_icon.setAlignment(Qt.AlignmentFlag.AlignCenter); empty_icon.setStyleSheet("color: #94A3B8;")
-        self.empty_state = QLabel("Esperando telemetría de sensores...\nConecte un puerto y presione 'MONITOREAR'")
+        self.empty_state = QLabel("Waiting for sensor telemetry...\nConnect a COM port and click 'MONITOR'")
         self.empty_state.setAlignment(Qt.AlignmentFlag.AlignCenter); self.empty_state.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold)); self.empty_state.setStyleSheet("color: #475569;")
         empty_lay.addStretch(); empty_lay.addWidget(empty_icon); empty_lay.addWidget(self.empty_state); empty_lay.addStretch()
         self.grid.addWidget(empty_widget, 0, 0)
@@ -764,7 +763,7 @@ class MainWindow(QMainWindow):
         self.log_area.verticalScrollBar().setValue(self.log_area.verticalScrollBar().maximum())
 
     def toggle_filter(self, checked):
-        if not SCIPY_AVAILABLE: self.log_message("Scipy no instalada.", "ERROR"); self.btn_filter.setChecked(False); return
+        if not SCIPY_AVAILABLE: self.log_message("SciPy is not installed.", "ERROR"); self.btn_filter.setChecked(False); return
         for card in self.cards.values(): card.set_filter_mode(checked)
 
     def update_button_states(self):
@@ -784,16 +783,16 @@ class MainWindow(QMainWindow):
             self._clear_grid(); self.slave_store.clear()
             if self.io.open(p):
                 self.connected = True
-                self.btn_conn.setText("Desconectar"); self.btn_conn.setObjectName("btnDanger")
+                self.btn_conn.setText("Disconnect"); self.btn_conn.setObjectName("btnDanger")
                 self.btn_conn.style().unpolish(self.btn_conn); self.btn_conn.style().polish(self.btn_conn)
                 self.lbl_status.setText(f"<span style='color:#10B981;'>●</span> ONLINE: {p}")
         else:
             if self.rec_active or self.is_calibrating: return
             self.io.write_cmd('b'); self.send_cmd('0'); self.io.close()
             self.connected = False; self._clear_grid(); self.slave_store.clear()
-            self.btn_conn.setText("Conectar"); self.btn_conn.setObjectName("btnPrimary")
+            self.btn_conn.setText("Connect"); self.btn_conn.setObjectName("btnPrimary")
             self.btn_conn.style().unpolish(self.btn_conn); self.btn_conn.style().polish(self.btn_conn)
-            self.lbl_status.setText("<span style='color:#9CA3AF;'>●</span> Desconectado")
+            self.lbl_status.setText("<span style='color:#9CA3AF;'>●</span> Disconnected")
         self.update_button_states()
 
     def send_cmd(self, cmd: str):
@@ -878,7 +877,7 @@ class MainWindow(QMainWindow):
 
     def open_record_dialog(self):
         if not self.connected or self.rec_active or self.is_calibrating: return
-        if not self.slave_store: return QMessageBox.warning(self, "Atención", "No hay dispositivos conectados para grabar.")
+        if not self.slave_store: return QMessageBox.warning(self, "Warning", "No connected devices available to record.")
         dlg = RecordConfigDialog(self)
         if dlg.exec() == QDialog.DialogCode.Accepted:
             su, na, st, du = dlg.values()
@@ -894,7 +893,7 @@ class MainWindow(QMainWindow):
         self.biopac_pulse_fired = False; self.rec_pulse_ts_us = None
         self.participants.clear(); self.participants_frozen = False
         self.first_ts.clear(); self.align_us = None; self.count.clear(); self.saved.clear(); self.drop_left.clear()
-        self.lbl_rec_meta.setText(f"Sujeto {subj}: {name} | {stage} | {dur_s}s"); self.rec_panel.setVisible(True)
+        self.lbl_rec_meta.setText(f"Subject {subj}: {name} | {stage} | {dur_s}s"); self.rec_panel.setVisible(True)
         self.send_cmd('0'); self.send_cmd('3')
         self.calib_timeout_timer.start(CALIBRATION_TIMEOUT_MS)
 
@@ -979,7 +978,7 @@ class MainWindow(QMainWindow):
         self.update_button_states(); self._clear_grid(); self.slave_store.clear()
 
     def _export_csvs(self):
-        folder = QFileDialog.getExistingDirectory(self, "Guardar CSV Unificado")
+        folder = QFileDialog.getExistingDirectory(self, "Save Merged CSV")
         if not folder: return
         ts_label = datetime.now().strftime("%Y%m%d_%H%M%S")
         subj = self.rec_meta.get("subject","NA")
@@ -1009,9 +1008,9 @@ class MainWindow(QMainWindow):
                             full_row.extend([sid, i * step_us, red, ir, ax, ay, az, gx, gy, gz, f"{fs:.6f}", ts_original, battery_mv, lipo_voltage_to_percent(battery_mv / 1000.0) if battery_mv > 0 else "NA"])
                         else: full_row.extend(["NA"] * len(base_cols))
                     w.writerow(full_row)
-            QMessageBox.information(self, "Éxito", f"Datos unificados guardados en:\n{path}")
+            QMessageBox.information(self, "Success", f"Merged data saved to:\n{path}")
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"No se pudo guardar el archivo:\n{e}")
+            QMessageBox.critical(self, "Error", f"Could not save file:\n{e}")
 
     def closeEvent(self, e):
         self.timer.stop(); self.progress_timer.stop(); self.countdown_timer.stop(); self.calib_timeout_timer.stop()

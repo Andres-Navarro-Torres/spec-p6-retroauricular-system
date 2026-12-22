@@ -10,8 +10,8 @@ Each Sensor Node integrates:
 - MAX30102 photoplethysmography sensor
 - MPU6050 inertial measurement unit (IMU)
 - Custom-designed PCB (2-layer, 1.6 mm thickness)
-- 3.7 V, 100 mAh LiPo battery
-- Power slide switch and user tactile push-button
+- 3.7 V, 80 mAh LiPo battery (with PCM)
+- Power slide switch (plus optional tactile push-button pads on D7 / PB09)
 
 The same Sensor Node hardware is used for the three anatomical measurement sites: retroauricular region, wrist, and index finger.
 
@@ -21,7 +21,7 @@ The Sensor Node:
 
 1. Acquires PPG data from the MAX30102 sensor via I2C.
 2. Acquires inertial data (accelerometer and gyroscope) from the MPU6050 via I2C.
-3. Generates high-resolution device timestamps using FreeRTOS timer ticks.
+3. Generates microsecond-resolution device timestamps (`timestamp_us`) using `esp_timer_get_time()`.
 4. Packages five samples into structured ESP-NOW data packets to optimize wireless bandwidth.
 5. Transmits data wirelessly to the Coordinator using ESP-NOW in a star network topology.
 6. Receives control commands from the Coordinator (Start, Stop, and Calibration routines).
@@ -44,7 +44,7 @@ Five samples are grouped into each data packet before wireless transmission.
 
 ## Communication
 
-Communication with the Coordinator is performed using ESP-NOW over Wi-Fi STA mode (channel configured via common definitions).
+Communication with the Coordinator is performed using ESP-NOW over Wi-Fi STA mode on Channel 1 at 12 dBm (`ESPNOW_TX_POWER = 48`, configured in `common_definitions.h`).
 
 The Sensor Node transmits structured data packets to the Coordinator and listens for incoming control packets.
 
@@ -52,7 +52,7 @@ The Sensor Node transmits structured data packets to the Coordinator and listens
 
 The complete hardware design, including PCB files, schematic, Gerber files, and bill of materials, is available in:
 
-/hardware/sensor_node/
+/hardware/
 
 ## Configuration
 
@@ -66,7 +66,7 @@ To reproduce a Sensor Node:
 
 1. Manufacture the custom FR4 PCB using the provided Gerber files.
 2. Solder the surface-mount components (bottom layer SMT assembly) and assemble the XIAO ESP32-C6 microcontroller and auxiliary switches (top layer).
-3. Connect the 3.7V 100 mAh LiPo battery and power switch.
+3. Connect the 3.7 V, 80 mAh LiPo battery and power slide switch.
 4. Program the XIAO ESP32-C6 with the Sensor Node firmware (sensor_node.ino).
 5. Configure the ESP-NOW network parameters and MAC addresses in common_definitions.h.
 6. Verify wireless communication and calibration with the Coordinator.

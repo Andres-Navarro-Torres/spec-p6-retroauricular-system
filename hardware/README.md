@@ -1,20 +1,21 @@
 # Hardware Design Files
 
 ## Overview
-This directory contains all the electronic design automation (EDA) files required to manufacture the SPEC-P6 Sensor Node custom PCB. 
+This directory contains the electronic design and manufacturing files required to fabricate and assemble the SPEC-P6 Sensor Node custom PCB.
 
 ## PCB Specifications
-- **Dimensions:** 22.07 mm x 27.54 mm
+- **Dimensions:** 27.53 mm × 22.07 mm
 - **Layers:** 2-layer rigid FR4
 - **Thickness:** 1.6 mm
 - **Solder Mask:** Black
 
 ## Assembly Strategy (PCBA)
-The PCB is designed for a hybrid assembly approach to drastically reduce automated manufacturing costs:
-1. **Bottom Layer (SMT):** All surface-mount components (MAX30102, MPU6050, LDO regulators, and passives) are placed on the bottom layer. This layer is designed to be fully assembled by automated pick-and-place machines (e.g., JLCPCB SMT Service).
-2. **Top Layer (Manual/THT):** The top layer is reserved for the Seeed Studio XIAO ESP32-C6 microcontroller, the battery slide switch, and the optional tactile button. These components are soldered manually via castellated holes or through-hole pads.
+The PCB is designed for a hybrid assembly approach to minimize automated manufacturing costs:
+1. **Bottom Layer (SMT):** All surface-mount components (MAX30102, MPU6050, 1.8 V and 3.3 V LDO regulators, PCA9306 level translator, and passives) are placed on the bottom layer for single-sided automated pick-and-place assembly (e.g., JLCPCB SMT Service).
+2. **Top Layer (Manual/THT):** The top layer is reserved for the Seeed Studio XIAO ESP32-C6 microcontroller (castellated pads), battery power pins, and optional tactile pushbutton pads (D7 / PB09, omitted in the standard assembly).
 
 ## Files Included
-- `SPEC-P6_Schematic.pdf`: The electrical circuit diagram.
-- `SPEC-P6_BOM.xlsx`: The Bill of Materials, including exact LCSC part numbers and cost breakdowns for single-node and full-system reproduction.
-- `/Gerbers/`: The standard RS-274X Gerber zip file ready to be uploaded to any PCB manufacturer.
+- `SPEC-P6_node.zip`: PCB fabrication package containing RS-274X Gerber and Excellon drill files ready for PCB manufacturing.
+- `SPEC-P6_BOM.xlsx`: Complete Bill of Materials with LCSC part numbers and cost breakdowns for a single sensor node (US$39.78) and the full multisite system (US$128.34).
+- `BOM_JLCPCB.xlsx`: Assembly BOM formatted for JLCPCB SMT service.
+- `Pick_and_Place.xlsx`: Component placement coordinates (CPL) formatted for automated SMT assembly.

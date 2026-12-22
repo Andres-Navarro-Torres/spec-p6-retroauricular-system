@@ -1,6 +1,6 @@
 # SPEC-P6: An Open-Source, Modular, and Synchronized Wearable Sensor Platform
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22048827.svg)](https://doi.org/10.5281/zenodo.22048827)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22048826.svg)](https://doi.org/10.5281/zenodo.22048826)
 
 ![SPEC-P6 System Overview](figures/system_overview.png)
 
@@ -56,7 +56,7 @@ To deploy and operate the SPEC-P6 platform:
 
 If you use SPEC-P6 in your academic research, please cite it using the repository's DOI:
 
-> Navarro-Torres, A., Rosas-Agraz, F., Vélez-Pérez, H. A., Romo-Vázquez, R., & Guzmán-Quezada, E. E. (2026). SPEC-P6: An open-source synchronized wearable platform for multisite photoplethysmography and inertial sensing. Zenodo. https://doi.org/10.5281/zenodo.22048827
+> Navarro-Torres, A., Rosas-Agraz, F., Vélez-Pérez, H. A., Romo-Vázquez, R., & Guzmán-Quezada, E. E. (2026). SPEC-P6: An open-source synchronized wearable platform for multisite photoplethysmography and inertial sensing. Zenodo. https://doi.org/10.5281/zenodo.22048826
 
 See the `CITATION.cff` file for more details.
 

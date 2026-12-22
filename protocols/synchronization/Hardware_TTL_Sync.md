@@ -27,7 +27,7 @@ To quantify the end-to-end latency (jitter and delay) of the ESP-NOW transmissio
 
 ### Execution Steps
 1. Initiate recording on the external DAQ.
-2. Click "Start Acquisition" on the SPEC-P6 Python GUI (This fires the TTL pulse, marking $t_0$ on the DAQ).
+2. Click "NEW RECORDING" on the SPEC-P6 Python GUI (This fires the TTL pulse, marking $t_0$ on the DAQ).
 3. Using a rigid object (e.g., a pen), deliver three (3) sharp, distinct physical taps to the desk surface near the sensors, leaving approximately 2 seconds between each tap.
 4. Stop both recordings.
 

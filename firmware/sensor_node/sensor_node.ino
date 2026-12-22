@@ -1,5 +1,5 @@
 /**
- * @file slave_node.ino
+ * @file sensor_node.ino
  * @author Andrés Navarro
  * @brief Slave Node Firmware - SPEC-P6 System
  * @details Firmware for the ESP32-C6 slave node. Responsible for sampling 

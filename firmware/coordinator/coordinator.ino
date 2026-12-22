@@ -1,5 +1,5 @@
 /**
- * @file master_node.ino
+ * @file coordinator.ino
  * @author Andrés Navarro
  * @brief Master Node Firmware (Bridge) - SPEC-P6 System
  * @details Firmware for the ESP32 master node. It acts as a bridge, receiving 
@@ -21,7 +21,7 @@ uint8_t broadcastAddress[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 
 void OnDataSent(const wifi_tx_info_t* tx_info, esp_now_send_status_t status) {
   if (status != ESP_NOW_SEND_SUCCESS) {
-    Serial.println("[ERROR] Fallo al enviar comando Broadcast.");
+    Serial.println("[ERROR] Failed to send broadcast command.");
   }
 }
 

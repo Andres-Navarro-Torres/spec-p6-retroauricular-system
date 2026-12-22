@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22048827.svg)](https://doi.org/10.5281/zenodo.22048827)
 
-![SPEC-P6 System Overview](figures/system_overview.png) 
+![SPEC-P6 System Overview](figures/system_overview.png)
 
 ## Overview
 
@@ -14,42 +14,43 @@ The platform operates under a star network topology where a central Coordinator 
 
 `PC (Python GUI) <-> Serial (921,600 baud) <-> Coordinator (ESP32) <-> ESP-NOW <-> Sensor Nodes (XIAO ESP32-C6)`
 
-- **Sensor Node (Custom Hardware):** A compact custom PCB integrating a Seeed Studio XIAO ESP32-C6, a MAX30102 PPG sensor, an MPU6050 6-axis IMU, LDO voltage regulators, a 3.7V 100 mAh LiPo battery, and power management switches.
-- **Coordinator (Functional Role):** A standard COTS ESP32 development board running firmware that bridges wireless ESP-NOW telemetry to a serial stream. It also provides a hardware digital/TTL synchronization trigger (Pin 2) for precise time-alignment with external DAQ systems (e.g., BIOPAC).
+- **Sensor Node (Custom Hardware):** A compact custom PCB (27.53 mm × 22.07 mm) integrating a Seeed Studio XIAO ESP32-C6, a MAX30102 PPG sensor, an MPU6050 6-axis IMU, LDO voltage regulators (1.8 V and 3.3 V), a PCA9306 I2C logic-level translator, a 3.7 V, 80 mAh LiPo battery, and a power slide switch.
+- **Coordinator (Functional Role):** A standard COTS ESP32 development board (ESP32 DevKit V1) running firmware that bridges wireless ESP-NOW telemetry to a serial stream. It also provides a hardware digital/TTL synchronization trigger (GPIO2) for deterministic time-alignment with external DAQ systems (e.g., BIOPAC MP36).
 
 ## Repository Structure
 
 The repository is organized into the following directories:
 
-- `/hardware/`: Contains custom PCB Gerber files, EAGLE source files (`.sch`, `.brd`), and the detailed Bill of Materials (BOM) with manufacturer part numbers.
-- `/mechanical/`: Includes 3D printable `.STL` files and editable CAD source files for the wearable enclosures across all targeted anatomical sites.
-- `/firmware/`: Houses the C/C++ source code for the Sensor Nodes and the Coordinator, alongside shared MAC address definitions.
-- `/software/`: Contains the Python-based graphical acquisition suite (`spec_p6_acquisition_suite.py`), battery logging utilities, and `requirements.txt`. The GUI utilizes PyQt6 and PyQtGraph for high-performance rendering, and SciPy for real-time digital filtering of the raw signals.
-- `/documentation/`: Contains printing guidelines (`PRINTING_SETTINGS.md`) and component assembly instructions.
-- `/figures/`: High-resolution images of the hardware, GUI screenshots, and in-vivo placement examples.
-- `/protocols/`: Markdown files describing acquisition, communication, and synchronization procedures.
-- `/validation/`: Includes a sample dataset (`.csv`) for script testing and battery discharge logs.
+- `/hardware/`: Custom PCB fabrication archive (`SPEC-P6_node.zip`), detailed Bills of Materials (`SPEC-P6_BOM.xlsx`, `BOM_JLCPCB.xlsx`), and Pick-and-Place coordinates (`Pick_and_Place.xlsx`).
+- `/mechanical/`: 3D-printable `.stl` enclosure files (`/mechanical/STL_Files/`) and FDM printing parameters (`mechanical/README.md`) for the retroauricular, wrist, and index finger enclosures.
+- `/firmware/`: C++/Arduino FreeRTOS source code for the Sensor Nodes (`firmware/sensor_node/sensor_node.ino`), the Coordinator (`firmware/coordinator/coordinator.ino`), and shared MAC address and packet definitions (`firmware/common/common_definitions.h`).
+- `/software/`: Python-based PyQt6 graphical acquisition suite (`software/acquisition_gui/spec_p6_acquisition_suite.py`), battery discharge logger (`software/battery_logger.py`), and `requirements.txt`.
+- `/figures/`: Hardware overview and reference figures.
+- `/protocols/`: Markdown documentation describing acquisition, ESP-NOW communication, packet format, and hardware TTL synchronization procedures.
+- `/data/`: Battery discharge characterization dataset (`SPEC_P6_BatteryDischarge.csv`).
+- `/validation/`: Representative synchronized multisite validation recordings (`.csv` and `.acq`).
 
 ## Key Technical Specifications
 
-- **Target Sampling Rate:** 50 Hz steady for both PPG and IMU streams.
-- **Wireless Protocol:** ESP-NOW (packaged in batches of 5 samples per transmission to optimize network bandwidth).
-- **Concurrency:** FreeRTOS-based multitasking on the ESP32-C6 core for robust sensor polling and transmission without timing jitter.
-- **Battery Life:** ~58 minutes of continuous multi-sensor transmission on a 100 mAh LiPo cell.
-- **Timing Performance:** Low jitter (< 0.6 ms) and zero packet loss under standard laboratory testing conditions.
+- **Target Sampling Rate:** 50 Hz nominal for both PPG and IMU streams (microsecond-resolution device timestamps).
+- **Wireless Protocol:** ESP-NOW at 12 dBm (`ESPNOW_TX_POWER = 48`), packaged in batches of 5 samples per transmission to optimize network bandwidth.
+- **Concurrency:** FreeRTOS-based multitasking on the ESP32-C6 core for deterministic sensor polling and wireless transmission.
+- **Battery Life:** 58.5 minutes of continuous multi-sensor transmission on a 3.7 V, 80 mAh LiPo cell (52.7 minutes above the 3.32 V LDO cutoff threshold).
+- **Hardware Cost:** Approximately US$39.78 per sensor node; US$128.34 for the complete multisite platform (three nodes, coordinator, and cabling).
 
 ## Quick Start & Reproduction Guide
 
 To deploy and operate the SPEC-P6 platform:
 
-1. **Hardware Fabrication:** Order the PCB using the Gerber files in `/hardware/` and assemble following the BOM guidelines.
-2. **Firmware Flashing:** 
-   - Flash `coordinator.ino` onto your Coordinator ESP32 device.
-   - Flash `sensor_node.ino` onto your XIAO ESP32-C6 nodes, ensuring MAC addresses are correctly mapped in the firmware definitions.
-3. **Mechanical Enclosures:** Print the 3D cases located in `/mechanical/STL_files/`. Refer to `/documentation/PRINTING_SETTINGS.md` for specific Bambu Lab slicing parameters (TPU/PETG recommendations).
-4. **Software Execution:** 
-   - Install Python dependencies via `pip install -r software/requirements.txt`.
-   - Run the acquisition suite using `python software/spec_p6_acquisition_suite.py`.
+1. **Hardware Fabrication:** Order the 2-layer FR4 PCB and SMT bottom-side assembly using the archive and BOM files in `/hardware/`.
+2. **Firmware Flashing:**
+   - Update `masterAddress` and `slave1Address`–`slave3Address` in `firmware/common/common_definitions.h` with your boards' MAC addresses.
+   - Flash `firmware/coordinator/coordinator.ino` onto your Coordinator ESP32 board.
+   - Flash `firmware/sensor_node/sensor_node.ino` onto each XIAO ESP32-C6 sensor node.
+3. **Mechanical Enclosures:** Print the 3D PLA enclosures located in `/mechanical/STL_Files/`. Refer to `mechanical/README.md` for Bambu Lab FDM slicing parameters.
+4. **Software Execution:**
+   - Install Python dependencies via `pip install -r software/acquisition_gui/requirements.txt`.
+   - Run the acquisition suite from `software/acquisition_gui/` using `python spec_p6_acquisition_suite.py`.
 
 ## How to Cite
 
@@ -61,7 +62,8 @@ See the `CITATION.cff` file for more details.
 
 ## License
 
-To effectively cover both the software and physical hardware designs, this project employs a dual-licensing strategy:
+To cover hardware, software, and documentation consistently with the accompanying *HardwareX* publication, this repository uses the following open-source licenses:
 
-- **Software and Firmware:** Licensed under the [MIT License](LICENSE-SOFTWARE).
-- **Hardware and Mechanical Designs:** Licensed under the CERN Open Hardware Licence Version 2 - Weakly Reciprocal (CERN-OHL-W-v2). You may redistribute and modify the hardware documentation under the terms of the CERN-OHL-W v2 (https://ohwr.org/cernohl).
+- **Hardware (`/hardware/`):** Licensed under the CERN Open Hardware Licence Version 2 – Strongly Reciprocal (**CERN-OHL-S v2**, https://ohwr.org/cernohl).
+- **Software and Firmware (`/software/`, `/firmware/`):** Licensed under the [**MIT License**](LICENSE).
+- **Documentation and CAD Models (`/mechanical/`, `/protocols/`, `/documentation/`):** Licensed under Creative Commons Attribution 4.0 International (**CC-BY-4.0**, https://creativecommons.org/licenses/by/4.0/).

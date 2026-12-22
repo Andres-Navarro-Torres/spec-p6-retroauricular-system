@@ -22,9 +22,10 @@ To prevent I2C bus collisions and maintain a strict 50 Hz sampling rate, the fir
 
 ## Data Structure
 A single data frame acquired at each 20 ms tick contains:
-- 1x 32-bit Timestamp (Microseconds)
+- 1x 64-bit Timestamp (`timestamp_us`, microseconds via `esp_timer_get_time()`)
 - 1x 32-bit PPG RED value
 - 1x 32-bit PPG IR value
 - 3x 16-bit Accelerometer values (X, Y, Z)
 - 3x 16-bit Gyroscope values (X, Y, Z)
-- 1x 16-bit Battery measurement
+- 1x 32-bit float Instantaneous Sampling Rate (`instantaneousFs`)
+- 1x 16-bit Battery voltage measurement (`battery_mv`, per 5-sample packet)

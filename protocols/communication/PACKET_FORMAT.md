@@ -1,30 +1,33 @@
 # Packet Format and Data Batching
 
 ## Overview
-Transmitting a wireless packet for every single sensor reading (50 times per second) is highly inefficient and severely degrades battery life due to radio overhead. To solve this, the SPEC-P6 Sensor Nodes implement a data batching strategy before transmitting the ESP-NOW payload.
+Transmitting a wireless packet for every single sensor reading (50 times per second) is inefficient and reduces battery life due to radio overhead. To optimize throughput and power consumption, the SPEC-P6 Sensor Nodes batch multiple samples before transmitting each ESP-NOW payload.
 
 ## Batching Strategy
 - **Target Sampling Rate:** 50 Hz (1 sample every 20 ms).
-- **Batch Size:** 5 samples per wireless packet.
-- **Transmission Rate:** 10 packets per second (10 Hz).
-
-By grouping 5 samples into a single payload, the radio transmitter is active only 10 times per second, significantly reducing power consumption while maintaining the high-resolution 50 Hz temporal data string.
+- **Batch Size:** 5 samples per wireless packet (`SAMPLES_PER_PACKET = 5`).
+- **Transmission Rate:** ~10 packets per second (10 Hz) at 12 dBm (`ESPNOW_TX_POWER = 48`).
 
 ## ESP-NOW Payload Structure
-The maximum payload size for ESP-NOW is 250 bytes. The SPEC-P6 data packet is designed to fit comfortably within this limit.
+The maximum payload size for ESP-NOW is 250 bytes. As defined in `firmware/common/common_definitions.h`, each packed telemetry payload (`struct_data_packet`) fits well within this limit (163 bytes total).
 
-### 1. Packet Header
-Every transmitted packet begins with metadata for network management:
-- `Node_ID` (uint8_t): Identifies the anatomical source (e.g., 1=Finger, 2=Wrist, 3=Retroauricular).
-- `Packet_Counter` (uint32_t): An incrementing integer to track packet loss or out-of-order deliveries.
-- `Battery_Level` (uint16_t): The current battery voltage in millivolts.
+### 1. Packet Header (`struct_data_packet`)
+- `sample_count` (`uint8_t`): Number of valid samples included in the batch (up to `SAMPLES_PER_PACKET = 5`).
+- `battery_mv` (`uint16_t`): Measured LiPo battery voltage in millivolts (sampled via the 47 kΩ / 47 kΩ voltage divider on ADC pin `A0`).
 
-### 2. Data Frames (Array of 5)
-Following the header, the packet contains an array of 5 `SensorFrame` structures. Each frame represents a single 20 ms snapshot containing:
-- `DeviceTimestamp_us` (uint32_t): Microsecond precision FreeRTOS tick.
-- `PPG_Red` (uint32_t): MAX30102 Red channel intensity.
-- `PPG_IR` (uint32_t): MAX30102 Infrared channel intensity.
-- `Accel_X, Accel_Y, Accel_Z` (int16_t x 3): MPU-6050 Acceleration vectors.
-- `Gyro_X, Gyro_Y, Gyro_Z` (int16_t x 3): MPU-6050 Angular velocity vectors.
+*Note:* Node identity (`Slave1`, `Slave2`, `Slave3`) is resolved on the Coordinator (`firmware/coordinator/coordinator.ino`) directly from the sender's hardware MAC address (`info->src_addr`) matched against `slave1Address`, `slave2Address`, and `slave3Address` in `common_definitions.h`.
 
-Upon receiving this structured payload, the Coordinator unpacks the 5 frames and streams them individually over the serial port to the Python interface, reconstructing the continuous 50 Hz signal.
+### 2. Sample Array (`struct_single_sample samples[5]`)
+Each sample structure (32 bytes, packed) represents one 20 ms acquisition instant:
+- `timestamp_us` (`uint64_t`): Microsecond-resolution relative device timestamp (`esp_timer_get_time()`).
+- `red` (`uint32_t`): MAX30102 Red (660 nm) 18-bit raw photodetector count.
+- `ir` (`uint32_t`): MAX30102 Infrared (880 nm) 18-bit raw photodetector count.
+- `ax`, `ay`, `az` (`int16_t` × 3): MPU-6050 triaxial raw accelerometer counts.
+- `gx`, `gy`, `gz` (`int16_t` × 3): MPU-6050 triaxial raw gyroscope counts.
+- `instantaneousFs` (`float`): Instantaneous sampling frequency computed from consecutive sample intervals ($1 / \Delta t$).
+
+### 3. Control & Status Packets
+- **Command Packet (`struct_cmd_packet`):** Single `char command` broadcast by the Coordinator (`'1'` = start monitoring, `'0'` = stop, `'3'` = calibrate sensors).
+- **Status Packet (`struct_status_packet`):** `char message[16]` returned by each Sensor Node upon calibration completion (`"CAL_OK"`).
+
+Upon receiving each `struct_data_packet`, the Coordinator unpacks the 5 frames and streams them as comma-separated rows over UART at 921,600 baud to the Python acquisition suite (`spec_p6_acquisition_suite.py`).

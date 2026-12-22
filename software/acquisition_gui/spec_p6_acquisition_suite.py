@@ -1,5 +1,5 @@
 """
-@file spec_p6_gui.py
+@file spec_p6_acquisition_suite.py
 @author Andrés Navarro
 @brief Master GUI Application - SPEC-P6 System
 @details Graphical user interface for real-time telemetry, synchronization, 
@@ -52,15 +52,14 @@ CALIBRATION_TIMEOUT_MS = 30_000
 
 SLAVE_LOCATIONS = {
     "1": "Retroauricular", "Slave1": "Retroauricular",
-    "2": "Muñeca", "Slave2": "Muñeca",
-    "3": "Dedo Índice", "Slave3": "Dedo índice"
+    "2": "Wrist", "Slave2": "Wrist",
+    "3": "Index Finger", "Slave3": "Index Finger"
 }
 
 LOCATION_ACCENT = {
-    "Retroauricular": "#8B5CF6", 
-    "Muñeca": "#3B82F6",         
-    "Dedo Índice": "#10B981",    
-    "Dedo índice": "#10B981",
+    "Retroauricular": "#0072B2",
+    "Wrist": "#E69F00",
+    "Index Finger": "#009E73",
 }
 DEFAULT_ACCENT = "#6B7280"
 
@@ -94,15 +93,15 @@ class BatteryWidget(QWidget):
         super().__init__(parent)
         self.setFixedSize(54, 24)
         self.pct = 0; self.is_valid = False
-        self.setToolTip("Sin datos de batería")
+        self.setToolTip("No battery data")
 
     def set_value(self, voltage_mv):
         if voltage_mv <= 0:
-            self.is_valid = False; self.setToolTip("Sin datos"); self.update(); return
+            self.is_valid = False; self.setToolTip("No data"); self.update(); return
         self.is_valid = True
         v = voltage_mv / 1000.0
         self.pct = lipo_voltage_to_percent(v)
-        self.setToolTip(f"Voltaje: {v:.2f} V ({self.pct}%)"); self.update()
+        self.setToolTip(f"Voltage: {v:.2f} V ({self.pct}%)"); self.update()
 
     def paintEvent(self, event):
         painter = QPainter(self); painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -115,7 +114,7 @@ class BatteryWidget(QWidget):
         painter.setBrush(QBrush(QColor("#9CA3AF"))); painter.drawRoundedRect(term_rect, 1, 1)
 
         if self.is_valid:
-            color = QColor("#10B981") if self.pct >= 50 else QColor("#F59E0B") if self.pct >= 20 else QColor("#EF4444")
+            color = QColor("#009E73") if self.pct >= 50 else QColor("#E69F00") if self.pct >= 20 else QColor("#D62728")
             fill_width = max(0, ((w - 5) * self.pct) / 100.0)
             if fill_width > 0:
                 painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(QBrush(color))
@@ -260,71 +259,71 @@ class SlaveCard(QWidget):
         self._build()
 
     def _build(self):
-        loc_name = SLAVE_LOCATIONS.get(str(self.slave_id), "Sensor Genérico")
+        loc_name = SLAVE_LOCATIONS.get(str(self.slave_id), "Generic Sensor")
         accent = LOCATION_ACCENT.get(loc_name, DEFAULT_ACCENT)
         self.accent_color = accent
 
         self.container = QFrame(self)
         self.container.setStyleSheet("""
-            QFrame { background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 12px; }
+            QFrame { background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; }
         """)
         shadow = QGraphicsDropShadowEffect(self)
-        shadow.setBlurRadius(15); shadow.setXOffset(0); shadow.setYOffset(4); shadow.setColor(QColor(0, 0, 0, 15))
+        shadow.setBlurRadius(12); shadow.setXOffset(0); shadow.setYOffset(2); shadow.setColor(QColor(15, 23, 42, 16))
         self.container.setGraphicsEffect(shadow)
 
-        main_lay = QVBoxLayout(self); main_lay.setContentsMargins(5, 5, 5, 5)
+        main_lay = QVBoxLayout(self); main_lay.setContentsMargins(3, 3, 3, 3)
         main_lay.addWidget(self.container)
 
-        card_layout = QVBoxLayout(self.container); card_layout.setContentsMargins(20,20,20,20); card_layout.setSpacing(15)
-        
+        card_layout = QVBoxLayout(self.container); card_layout.setContentsMargins(14, 14, 14, 14); card_layout.setSpacing(10)
+
         accent_bar = QFrame(); accent_bar.setFixedHeight(4)
         accent_bar.setStyleSheet(f"background-color: {accent}; border: none; border-radius: 2px;")
         card_layout.addWidget(accent_bar)
 
-        title_layout = QHBoxLayout()
-        self.heartbeat_label = QLabel("●"); self.heartbeat_label.setFont(QFont("Segoe UI", 16)); self.heartbeat_label.setStyleSheet("border: none; background: transparent;")
-        title_label = QLabel(f"{loc_name} ({self.slave_id})"); title_label.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold)); title_label.setStyleSheet("color: #000000; border: none; background: transparent;")
+        title_layout = QHBoxLayout(); title_layout.setSpacing(6)
+        self.heartbeat_label = QLabel("●"); self.heartbeat_label.setStyleSheet("font-size: 14px; border: none; background: transparent;")
+        title_label = QLabel(f"{loc_name} ({self.slave_id})"); title_label.setStyleSheet("font-size: 14px; font-weight: 700; color: #0F172A; border: none; background: transparent;")
         title_layout.addWidget(self.heartbeat_label); title_layout.addWidget(title_label); title_layout.addStretch()
-          
-        self.l_fs = QLabel("Fs: -- Hz"); self.l_fs.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold)); self.l_fs.setStyleSheet("color: #000000; background: #F1F5F9; padding: 4px 10px; border-radius: 6px; border: 1px solid #CBD5E1;")
+
+        self.l_fs = QLabel("Fs: -- Hz"); self.l_fs.setStyleSheet("font-size: 11px; font-weight: 700; color: #334155; background: #F1F5F9; padding: 3px 8px; border-radius: 5px; border: 1px solid #CBD5E1;")
         title_layout.addWidget(self.l_fs)
         self.battery_ui = BatteryWidget(); title_layout.addWidget(self.battery_ui)
         card_layout.addLayout(title_layout)
 
-        hr_row = QHBoxLayout()
-        self.l_hr_icon = QLabel("♥"); self.l_hr_icon.setFont(QFont("Segoe UI", 24)); self.l_hr_icon.setStyleSheet("color: #EF4444; border: none; background: transparent;")
-        self.l_hr_value = QLabel("--"); self.l_hr_value.setFont(QFont("Segoe UI", 36, QFont.Weight.Black)); self.l_hr_value.setStyleSheet("color: #0EA5E9; border: none; background: transparent;")
-        self.l_hr_unit = QLabel("BPM"); self.l_hr_unit.setFont(QFont("Segoe UI", 11, QFont.Weight.Bold)); self.l_hr_unit.setStyleSheet("color: #000000; border: none; background: transparent;"); self.l_hr_unit.setAlignment(Qt.AlignmentFlag.AlignBottom)
+        hr_row = QHBoxLayout(); hr_row.setSpacing(6)
+        self.l_hr_icon = QLabel("♥"); self.l_hr_icon.setStyleSheet("font-size: 20px; color: #D62728; border: none; background: transparent;")
+        self.l_hr_value = QLabel("--"); self.l_hr_value.setStyleSheet("font-size: 30px; font-weight: 800; color: #0F172A; border: none; background: transparent;")
+        self.l_hr_unit = QLabel("BPM"); self.l_hr_unit.setStyleSheet("font-size: 11px; font-weight: 700; color: #64748B; padding-bottom: 4px; border: none; background: transparent;"); self.l_hr_unit.setAlignment(Qt.AlignmentFlag.AlignBottom)
         hr_row.addWidget(self.l_hr_icon); hr_row.addWidget(self.l_hr_value); hr_row.addWidget(self.l_hr_unit); hr_row.addStretch()
 
-        hr_status_col = QVBoxLayout()
-        self.l_hr_status = QLabel("Buscando señal…"); self.l_hr_status.setFont(QFont("Segoe UI", 10)); self.l_hr_status.setStyleSheet("color: #000000; font-weight: 800; border: none; background: transparent;"); self.l_hr_status.setAlignment(Qt.AlignmentFlag.AlignRight)
-        self.hr_quality_bar = QProgressBar(); self.hr_quality_bar.setFixedSize(80, 8); self.hr_quality_bar.setTextVisible(False)
-        self.hr_quality_bar.setStyleSheet("QProgressBar { border: 1px solid #CBD5E1; background: #F1F5F9; border-radius: 4px; } QProgressBar::chunk { background-color: #6B7280; border-radius: 3px; }")
+        hr_status_col = QVBoxLayout(); hr_status_col.setSpacing(4)
+        self.l_hr_status = QLabel("Searching signal..."); self.l_hr_status.setStyleSheet("font-size: 11px; color: #475569; font-weight: 700; border: none; background: transparent;"); self.l_hr_status.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.hr_quality_bar = QProgressBar(); self.hr_quality_bar.setFixedSize(92, 7); self.hr_quality_bar.setTextVisible(False)
+        self.hr_quality_bar.setStyleSheet("QProgressBar { border: 1px solid #CBD5E1; background: #F1F5F9; border-radius: 3px; } QProgressBar::chunk { background-color: #64748B; border-radius: 3px; }")
         hr_status_col.addWidget(self.l_hr_status); hr_status_col.addWidget(self.hr_quality_bar)
         hr_row.addLayout(hr_status_col); card_layout.addLayout(hr_row)
 
         self.tabs = QTabWidget()
         self.tabs.setStyleSheet("""
-            QTabWidget::pane { border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; }
-            QTabBar::tab { background: #F1F5F9; color: #000000; padding: 8px 16px; border: 1px solid #CBD5E1; border-bottom: none; border-top-left-radius: 6px; border-top-right-radius: 6px; font-weight: 800; margin-right: 2px; }
-            QTabBar::tab:selected { background: #FFFFFF; color: #0EA5E9; border-bottom: 2px solid #0EA5E9; }
-            QTabBar::tab:hover:!selected { background: #E2E8F0; }
+            QTabWidget::pane { border: 1px solid #E2E8F0; border-radius: 6px; background: #FFFFFF; }
+            QTabBar::tab { background: #F8FAFC; color: #475569; padding: 6px 12px; border: 1px solid #E2E8F0; border-bottom: none; border-top-left-radius: 5px; border-top-right-radius: 5px; font-size: 11px; font-weight: 700; margin-right: 2px; }
+            QTabBar::tab:selected { background: #FFFFFF; color: #0072B2; border-bottom: 2px solid #0072B2; }
+            QTabBar::tab:hover:!selected { background: #F1F5F9; }
         """)
 
-        tab_time = QWidget(); lay_time = QVBoxLayout(tab_time); lay_time.setContentsMargins(8,8,8,8)
+        tab_time = QWidget(); lay_time = QVBoxLayout(tab_time); lay_time.setContentsMargins(6, 6, 6, 6); lay_time.setSpacing(6)
         ax_ir, ax_red = OneDecimalAxis(orientation='bottom'), OneDecimalAxis(orientation='bottom')
         self.plot_ir, self.plot_red = pg.PlotWidget(axisItems={'bottom': ax_ir}), pg.PlotWidget(axisItems={'bottom': ax_red})
-          
-        C_IR, C_RED, C_IMU = '#0284C7', '#DC2626', '#D97706' 
+
+        C_IR, C_RED, C_IMU = '#0072B2', '#D62728', '#E69F00'
 
         for p in (self.plot_ir, self.plot_red):
-            p.setMinimumHeight(130); p.showGrid(x=True, y=True, alpha=0.2); p.setMenuEnabled(False); p.enableAutoRange(axis='y', enable=True); p.getPlotItem().getViewBox().setMouseEnabled(x=False, y=False); p.getPlotItem().invertY(True)
+            p.setMinimumHeight(175); p.showGrid(x=True, y=True, alpha=0.18); p.setMenuEnabled(False); p.enableAutoRange(axis='y', enable=True); p.getPlotItem().getViewBox().setMouseEnabled(x=False, y=False); p.getPlotItem().invertY(True)
             p.getAxis('bottom').setPen(pg.mkPen('#CBD5E1')); p.getAxis('left').setPen(pg.mkPen('#CBD5E1'))
-            p.getAxis('bottom').setTextPen('#000000'); p.getAxis('left').setTextPen('#000000')
+            p.getAxis('bottom').setTextPen('#334155'); p.getAxis('left').setTextPen('#334155')
 
         self.plot_ir.setLabel('left', 'IR', color=C_IR); self.plot_red.setLabel('left', 'RED', color=C_RED); self.plot_red.setXLink(self.plot_ir)
-        self.c_ir = self.plot_ir.plot(pen=pg.mkPen(C_IR, width=2)); self.c_red = self.plot_red.plot(pen=pg.mkPen(C_RED, width=2))
+        self.c_ir = self.plot_ir.plot(pen=pg.mkPen(C_IR, width=2.0)); self.c_red = self.plot_red.plot(pen=pg.mkPen(C_RED, width=2.0))
         
         pen_pulse = pg.mkPen('#10B981', style=Qt.PenStyle.DashLine, width=1.5)
         self.pulse_line_ir, self.pulse_line_red = pg.InfiniteLine(pos=0, angle=90, movable=False, pen=pen_pulse), pg.InfiniteLine(pos=0, angle=90, movable=False, pen=pen_pulse)
@@ -332,14 +331,14 @@ class SlaveCard(QWidget):
         self.plot_ir.addItem(self.pulse_line_ir); self.plot_red.addItem(self.pulse_line_red)
 
         lay_time.addWidget(self.plot_ir); lay_time.addWidget(self.plot_red)
-        self.tabs.addTab(tab_time, "Dominio del Tiempo (PPG)")
+        self.tabs.addTab(tab_time, "Time Domain (PPG)")
 
         tab_welch = QWidget(); lay_welch = QVBoxLayout(tab_welch); lay_welch.setContentsMargins(8,8,8,8)
         self.plot_welch = pg.PlotWidget(); self.plot_welch.setMinimumHeight(260); self.plot_welch.showGrid(x=True, y=True, alpha=0.3)
         self.plot_welch.getAxis('bottom').setPen(pg.mkPen('#CBD5E1')); self.plot_welch.getAxis('left').setPen(pg.mkPen('#CBD5E1'))
         self.plot_welch.getAxis('bottom').setTextPen('#000000'); self.plot_welch.getAxis('left').setTextPen('#000000')
-        self.plot_welch.setLabel('bottom', 'Frecuencia (Hz)', color='#000000')
-        self.plot_welch.setLabel('left', 'Potencia Espectral (PSD Lineal)', color='#000000')
+        self.plot_welch.setLabel('bottom', 'Frequency (Hz)', color='#000000')
+        self.plot_welch.setLabel('left', 'Spectral Power (Linear PSD)', color='#000000')
         self.plot_welch.setXRange(0.1, 8.0) 
         
         self.c_welch_imu = self.plot_welch.plot(pen=pg.mkPen(C_IMU, width=1.5), fillLevel=0, fillBrush=(217, 119, 6, 40), name='PSD IMU (Ref)')
@@ -349,19 +348,19 @@ class SlaveCard(QWidget):
         self.hr_freq_line = pg.InfiniteLine(pos=1.0, angle=90, movable=False, pen=pg.mkPen('#10B981', width=2.0))
         self.plot_welch.addItem(self.hr_freq_line); self.hr_freq_line.setVisible(False)
 
-        lay_welch.addWidget(self.plot_welch); self.tabs.addTab(tab_welch, "Espectro Welch (Mitigación Artefactos)")
+        lay_welch.addWidget(self.plot_welch); self.tabs.addTab(tab_welch, "Welch Spectrum (Artifact Mitigation)")
         card_layout.addWidget(self.tabs, 1)
 
-        imu_frame = QFrame(); imu_frame.setStyleSheet("background-color: #F8FAFC; border-radius: 8px; border: 1px solid #CBD5E1;")
-        imu_layout = QHBoxLayout(imu_frame); imu_layout.setContentsMargins(15,12,15,12)
-        def _imu_block(caption):
-            block = QVBoxLayout(); block.setSpacing(2)
-            cap = QLabel(caption); cap.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold)); cap.setStyleSheet(f"color: {self.accent_color}; border: none; background: transparent;")
-            val = QLabel("X: ---   Y: ---   Z: ---"); val.setFont(QFont("Consolas", 11, QFont.Weight.Bold)); val.setStyleSheet("color: #000000; border: none; background: transparent;")
-            block.addWidget(cap); block.addWidget(val); return block, val
-        acc_block, self.lbl_acc = _imu_block("ACELERÓMETRO")
-        gyro_block, self.lbl_gyro = _imu_block("GIROSCOPIO")
-        imu_layout.addLayout(acc_block); imu_layout.addLayout(gyro_block)
+        imu_frame = QFrame(); imu_frame.setStyleSheet("background-color: #F8FAFC; border-radius: 7px; border: 1px solid #E2E8F0;")
+        imu_layout = QVBoxLayout(imu_frame); imu_layout.setContentsMargins(10, 8, 10, 8); imu_layout.setSpacing(4)
+        def _imu_row(caption):
+            row = QHBoxLayout(); row.setSpacing(8)
+            cap = QLabel(caption); cap.setFixedWidth(92); cap.setStyleSheet(f"font-size: 10px; font-weight: 800; color: {self.accent_color}; border: none; background: transparent;")
+            val = QLabel("X: ---   Y: ---   Z: ---"); val.setStyleSheet("font-family: 'Consolas', monospace; font-size: 11px; font-weight: 700; color: #1E293B; border: none; background: transparent;")
+            row.addWidget(cap); row.addWidget(val, 1); return row, val
+        acc_row, self.lbl_acc = _imu_row("ACCEL (raw)")
+        gyro_row, self.lbl_gyro = _imu_row("GYRO (raw)")
+        imu_layout.addLayout(acc_row); imu_layout.addLayout(gyro_row)
         card_layout.addWidget(imu_frame)
 
     def set_filter_mode(self, enabled: bool):
@@ -370,7 +369,7 @@ class SlaveCard(QWidget):
             self.filt_zi_ir = self.filt_zi_red = self.filt_offset_ir = self.filt_offset_red = self.filt_last_x_sec = None
             self.filt_hist_t.clear(); self.filt_hist_ir.clear(); self.filt_hist_red.clear()
         suffix = " (Filt)" if enabled else ""
-        self.plot_ir.setLabel('left', f'IR{suffix}', color='#0284C7'); self.plot_red.setLabel('left', f'RED{suffix}', color='#DC2626')
+        self.plot_ir.setLabel('left', f'IR{suffix}', color='#0072B2'); self.plot_red.setLabel('left', f'RED{suffix}', color='#D62728')
 
     def update_heartbeat(self, last_rx_time: float):
         dt = time.monotonic() - last_rx_time
@@ -386,9 +385,9 @@ class SlaveCard(QWidget):
             self.hr_miss_count += 1
             self.hr_quality_bar.setStyleSheet("QProgressBar::chunk { background-color: #9CA3AF; }")
             if self.hr_ema is not None and self.hr_miss_count <= 4:
-                self.l_hr_value.setText(f"{self.hr_ema:.0f}"); self.l_hr_status.setText("Señal débil"); self.l_hr_status.setStyleSheet("color: #F59E0B; font-weight: bold; border: none; background: transparent;")
+                self.l_hr_value.setText(f"{self.hr_ema:.0f}"); self.l_hr_status.setText("Weak signal"); self.l_hr_status.setStyleSheet("color: #F59E0B; font-weight: bold; border: none; background: transparent;")
             else:
-                self.hr_ema = None; self.l_hr_value.setText("--"); self.l_hr_status.setText("Buscando señal…"); self.l_hr_status.setStyleSheet("color: #000000; font-weight: bold; border: none; background: transparent;")
+                self.hr_ema = None; self.l_hr_value.setText("--"); self.l_hr_status.setText("Searching signal..."); self.l_hr_status.setStyleSheet("color: #000000; font-weight: bold; border: none; background: transparent;")
                 self.hr_freq_line.setVisible(False)
             return
 
@@ -396,8 +395,8 @@ class SlaveCard(QWidget):
         self.l_hr_value.setText(f"{self.hr_ema:.0f}")
         self.hr_freq_line.setPos(self.hr_ema / 60.0); self.hr_freq_line.setVisible(True)
 
-        color = "#10B981" if sqi >= 0.85 else "#F59E0B"
-        self.l_hr_status.setText("Señal fuerte" if sqi >= 0.85 else "Señal aceptable")
+        color = "#009E73" if sqi >= 0.85 else "#D97706"
+        self.l_hr_status.setText("Strong signal" if sqi >= 0.85 else "Acceptable signal")
         self.l_hr_status.setStyleSheet(f"color: {color}; font-weight: bold; border: none; background: transparent;")
         self.hr_quality_bar.setStyleSheet(f"QProgressBar::chunk {{ background-color: {color}; }}")
 
@@ -491,35 +490,39 @@ class SlaveCard(QWidget):
 class RecordConfigDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Configuración de Registro")
+        self.setWindowTitle("Recording Configuration")
         self.setModal(True); self._build()
     def _build(self):
         self.setStyleSheet("""
-            QDialog { background-color: #F8FAFC; }
-            QLabel { color: #000000; font-size: 14px; font-weight: 800; font-family: 'Segoe UI'; }
-            QLineEdit, QComboBox { 
-                background-color: #FFFFFF; color: #000000; border: 1px solid #CBD5E1; 
-                border-radius: 6px; padding: 8px; font-size: 14px; font-family: 'Segoe UI';
-                font-weight: 800;
+            QDialog { background-color: #FFFFFF; }
+            QLabel { color: #1E293B; font-size: 13px; font-weight: 700; font-family: 'Segoe UI'; }
+            QLineEdit, QComboBox {
+                background-color: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1;
+                border-radius: 6px; padding: 8px 10px; font-size: 13px; font-family: 'Segoe UI';
+                font-weight: 600;
             }
-            QComboBox QAbstractItemView { 
-                background-color: #FFFFFF; color: #000000; 
-                selection-background-color: #BAE6FD; selection-color: #000000; 
+            QLineEdit:focus, QComboBox:focus { border: 1.5px solid #0072B2; background-color: #FFFFFF; }
+            QComboBox QAbstractItemView {
+                background-color: #FFFFFF; color: #0F172A;
+                selection-background-color: #E0F2FE; selection-color: #0F172A;
             }
-            QPushButton { 
-                background-color: #7DD3FC; color: #000000; border: 1px solid #38BDF8; 
-                border-radius: 6px; padding: 10px 20px; font-weight: 800; font-family: 'Segoe UI';
+            QPushButton {
+                background-color: #F1F5F9; color: #1E293B; border: 1px solid #CBD5E1;
+                border-radius: 6px; padding: 8px 20px; font-size: 13px; font-weight: 700; font-family: 'Segoe UI';
             }
-            QPushButton:hover { background-color: #38BDF8; }
+            QPushButton:hover { background-color: #E2E8F0; }
         """)
         lay = QVBoxLayout(self); form = QFormLayout(); form.setSpacing(15)
         self.e_num, self.e_name = QLineEdit(), QLineEdit()
-        self.cb_stage = QComboBox(); self.cb_stage.addItems(["Sentado", "Parado", "2 km", "4 km", "8 km"])
+        self.cb_stage = QComboBox(); self.cb_stage.addItems(["Seated", "Standing", "2 km/h", "4 km/h", "8 km/h"])
         self.cb_time = QComboBox(); self.cb_time.addItems(["30 s", "1 min", "2 min"])
-        form.addRow("Número de sujeto:", self.e_num); form.addRow("Nombre:", self.e_name)
-        form.addRow("Etapa deportiva:", self.cb_stage); form.addRow("Tiempo:", self.cb_time)
+        form.addRow("Subject ID:", self.e_num); form.addRow("Name:", self.e_name)
+        form.addRow("Protocol stage:", self.cb_stage); form.addRow("Duration:", self.cb_time)
         lay.addLayout(form); lay.addItem(QSpacerItem(10, 20))
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        ok_btn = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        if ok_btn:
+            ok_btn.setStyleSheet("background-color: #0072B2; color: #FFFFFF; border: 1px solid #005A8D; border-radius: 6px; padding: 8px 24px; font-weight: 700;")
         self.buttons.accepted.connect(self.accept); self.buttons.rejected.connect(self.reject)
         lay.addWidget(self.buttons)
     def values(self):
@@ -529,18 +532,18 @@ class RecordConfigDialog(QDialog):
 class RecordPreviewDialog(QDialog):
     def __init__(self, parent, recorded: Dict[str, Dict[str, np.ndarray]], duration_s: float):
         super().__init__(parent)
-        self.setWindowTitle("Revisión de Señal Grabada")
+        self.setWindowTitle("Recorded Signal Review")
         self.resize(1000, 600); self.setModal(True); self.duration_s = float(duration_s); self._build(recorded)
     def _build(self, recorded):
         self.setStyleSheet("QDialog { background-color: #F8FAFC; color: #000000; font-family: 'Segoe UI'; }")
         lay = QVBoxLayout(self)
-        title = QLabel("Vista Previa de Datos Sincronizados")
+        title = QLabel("Synchronized Data Preview")
         title.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold)); title.setStyleSheet("color: #000000; margin-bottom: 15px;")
         lay.addWidget(title)
         scroll_area = QWidget(); scroll_area.setStyleSheet("background-color: transparent;")
         scroll_lay = QVBoxLayout(scroll_area)
         for sid, seg in recorded.items():
-            box = QGroupBox(f"Dispositivo: {sid}")
+            box = QGroupBox(f"Device: {sid}")
             box.setStyleSheet("QGroupBox { border: 2px solid #CBD5E1; border-radius: 8px; margin-top: 20px; background-color: #FFFFFF; color: #000000; font-weight: 800; }")
             v = QVBoxLayout(box)
             pw = pg.PlotWidget(axisItems={'bottom': OneDecimalAxis(orientation='bottom')}); pw.setMinimumHeight(160)
@@ -559,8 +562,8 @@ class RecordPreviewDialog(QDialog):
         scroll.setStyleSheet("QScrollArea { border: none; background-color: transparent; }")
         lay.addWidget(scroll, 1)
         self.buttons = QDialogButtonBox()
-        btn_cancel = self.buttons.addButton("Descartar", QDialogButtonBox.ButtonRole.RejectRole)
-        btn_save = self.buttons.addButton("Guardar CSV", QDialogButtonBox.ButtonRole.AcceptRole)
+        btn_cancel = self.buttons.addButton("Discard", QDialogButtonBox.ButtonRole.RejectRole)
+        btn_save = self.buttons.addButton("Save CSV", QDialogButtonBox.ButtonRole.AcceptRole)
         btn_cancel.setStyleSheet("background-color: #FEE2E2; border: 1px solid #FCA5A5; border-radius: 6px; padding: 10px 20px; color: #000000; font-weight: 800;")
         btn_save.setStyleSheet("background-color: #D1FAE5; border: 1px solid #6EE7B7; border-radius: 6px; padding: 10px 20px; color: #000000; font-weight: 800;")
         self.buttons.accepted.connect(self.accept); self.buttons.rejected.connect(self.reject)
@@ -589,68 +592,68 @@ class MainWindow(QMainWindow):
         self.countdown_value, self.frame_counter = 0, 0
 
         self._style(); self._build()
-        self.log_message("Sistema de Laboratorio Iniciado.")
+        self.log_message("Laboratory acquisition suite initialized.")
 
     def _style(self):
         self.setStyleSheet("""
             * { outline: none; }
-            QMainWindow, QWidget#central { background-color: #F1F5F9; } 
-            QWidget { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 13px; color: #000000; }
-            QStatusBar { background-color: #FFFFFF; color: #000000; border-top: 1px solid #CBD5E1; }
-            
-            QComboBox { 
-                background-color: #FFFFFF; color: #000000; 
-                border: 1px solid #9CA3AF; padding: 8px 12px; border-radius: 6px; 
-                font-weight: 800;
+            QMainWindow, QWidget#central { background-color: #F1F5F9; }
+            QWidget { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 12px; color: #1E293B; }
+            QStatusBar { background-color: #FFFFFF; color: #1E293B; border-top: 1px solid #CBD5E1; }
+
+            QComboBox {
+                background-color: #F8FAFC; color: #0F172A;
+                border: 1px solid #CBD5E1; padding: 7px 10px; border-radius: 6px;
+                font-weight: 600;
             }
-            QComboBox QAbstractItemView { 
-                background-color: #FFFFFF; color: #000000; 
-                selection-background-color: #BAE6FD; selection-color: #000000; 
+            QComboBox QAbstractItemView {
+                background-color: #FFFFFF; color: #0F172A;
+                selection-background-color: #E0F2FE; selection-color: #0F172A;
             }
-            
-            QPushButton { 
-                background-color: #F8FAFC; color: #000000; border: 1px solid #9CA3AF; 
-                padding: 10px 18px; border-radius: 6px; font-weight: 800; 
+
+            QPushButton {
+                background-color: #F8FAFC; color: #1E293B; border: 1px solid #CBD5E1;
+                padding: 8px 14px; border-radius: 6px; font-weight: 700;
             }
-            QPushButton:hover { background-color: #E2E8F0; border-color: #64748B; }
-            QPushButton:disabled { background-color: #E5E7EB; color: #9CA3AF; border-color: transparent; }
-            
-            QPushButton#btnPrimary { background-color: #BAE6FD; color: #000000; border: 1px solid #7DD3FC; } 
-            QPushButton#btnPrimary:hover { background-color: #7DD3FC; }
-            
-            QPushButton#btnSuccess { background-color: #D1FAE5; color: #000000; border: 1px solid #6EE7B7; } 
-            QPushButton#btnSuccess:hover { background-color: #6EE7B7; }
-            
-            QPushButton#btnDanger { background-color: #FEE2E2; color: #000000; border: 1px solid #FCA5A5; } 
-            QPushButton#btnDanger:hover { background-color: #FCA5A5; }
-            
-            QPushButton#btnInfo { background-color: #EDE9FE; color: #000000; border: 1px solid #C4B5FD; } 
-            QPushButton#btnInfo:hover { background-color: #C4B5FD; }
-            
-            QPushButton#btnFilter { background-color: #FFFFFF; color: #000000; border: 1px solid #9CA3AF; }
-            QPushButton#btnFilter:checked { background-color: #BAE6FD; color: #000000; border: 1px solid #7DD3FC; }
-            
-            QGroupBox#panel { 
-                border: 2px solid #CBD5E1; border-radius: 10px; margin-top: 12px; 
-                background-color: #FFFFFF; font-weight: 900; color: #000000; 
+            QPushButton:hover { background-color: #E2E8F0; border-color: #94A3B8; }
+            QPushButton:disabled { background-color: #F1F5F9; color: #94A3B8; border-color: #E2E8F0; }
+
+            QPushButton#btnPrimary { background-color: #0072B2; color: #FFFFFF; border: 1px solid #005A8D; }
+            QPushButton#btnPrimary:hover { background-color: #005A8D; }
+
+            QPushButton#btnSuccess { background-color: #009E73; color: #FFFFFF; border: 1px solid #007D5B; }
+            QPushButton#btnSuccess:hover { background-color: #007D5B; }
+
+            QPushButton#btnDanger { background-color: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
+            QPushButton#btnDanger:hover { background-color: #FEE2E2; }
+
+            QPushButton#btnInfo { background-color: #F8FAFC; color: #1E293B; border: 1px solid #94A3B8; }
+            QPushButton#btnInfo:hover { background-color: #E2E8F0; }
+
+            QPushButton#btnFilter { background-color: #F8FAFC; color: #1E293B; border: 1px solid #94A3B8; }
+            QPushButton#btnFilter:checked { background-color: #E0F2FE; color: #005A8D; border: 1.5px solid #0072B2; }
+
+            QGroupBox#panel {
+                border: 1px solid #CBD5E1; border-radius: 8px; margin-top: 12px;
+                background-color: #FFFFFF; font-size: 11px; font-weight: 800; color: #334155;
             }
-            QGroupBox#panel::title { 
-                subcontrol-origin: margin; left: 12px; bottom: -8px; 
-                background-color: #F1F5F9; color: #000000; padding: 4px 10px; 
-                border-radius: 4px; border: 1px solid #CBD5E1; 
+            QGroupBox#panel::title {
+                subcontrol-origin: margin; left: 10px; bottom: -7px;
+                background-color: #FFFFFF; color: #334155; padding: 1px 6px;
+                border-radius: 3px;
             }
-            
-            QTextEdit { 
-                background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 6px; 
-                color: #000000; font-family: 'Consolas', monospace; padding: 8px; font-weight: 600;
+
+            QTextEdit {
+                background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;
+                color: #334155; font-family: 'Consolas', monospace; font-size: 11px; padding: 6px;
             }
-            
-            QProgressBar { 
-                border: 1px solid #CBD5E1; background-color: #F8FAFC; 
-                height: 12px; border-radius: 6px; text-align: center; color: transparent; 
+
+            QProgressBar {
+                border: 1px solid #CBD5E1; background-color: #F1F5F9;
+                height: 10px; border-radius: 5px; text-align: center; color: transparent;
             }
-            QProgressBar::chunk { background-color: #10B981; border-radius: 5px; }
-            
+            QProgressBar::chunk { background-color: #0072B2; border-radius: 4px; }
+
             QScrollArea { background-color: transparent; border: none; }
             QScrollArea > QWidget > QWidget { background-color: transparent; }
         """)
@@ -660,33 +663,33 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         main_layout = QHBoxLayout(central); main_layout.setContentsMargins(0,0,0,0); main_layout.setSpacing(0)
 
-        self.sidebar_widget = QWidget(); self.sidebar_widget.setFixedWidth(350)
-        self.sidebar_widget.setStyleSheet("background-color: #FFFFFF; border-right: 2px solid #CBD5E1;")
-        sidebar_layout = QVBoxLayout(self.sidebar_widget); sidebar_layout.setContentsMargins(20,30,20,30); sidebar_layout.setSpacing(20)
+        self.sidebar_widget = QWidget(); self.sidebar_widget.setObjectName("sidebar"); self.sidebar_widget.setFixedWidth(305)
+        self.sidebar_widget.setStyleSheet("QWidget#sidebar { background-color: #F8FAFC; border-right: 1px solid #CBD5E1; }")
+        sidebar_layout = QVBoxLayout(self.sidebar_widget); sidebar_layout.setContentsMargins(16, 18, 16, 18); sidebar_layout.setSpacing(14)
 
         title_row = QHBoxLayout()
-        title = QLabel("SPEC-P6 STUDIO"); title.setFont(QFont("Segoe UI", 16, QFont.Weight.Black)); title.setStyleSheet("color: #000000; border: none;")
-        version_pill = QLabel("PRO"); version_pill.setStyleSheet("color: #000000; background-color: #6EE7B7; border-radius: 4px; padding: 2px 6px; font-weight: 900; border: none;")
+        title = QLabel("SPEC-P6 SUITE"); title.setStyleSheet("font-size: 16px; font-weight: 800; color: #0F172A; border: none; background: transparent;")
+        version_pill = QLabel("v1.1"); version_pill.setStyleSheet("font-size: 11px; color: #0072B2; background-color: #E0F2FE; border: 1px solid #BAE6FD; border-radius: 4px; padding: 2px 7px; font-weight: 700;")
         title_row.addWidget(title); title_row.addWidget(version_pill); title_row.addStretch()
         sidebar_layout.addLayout(title_row)
 
-        com_box = QGroupBox("CONEXIÓN"); com_box.setObjectName("panel")
+        com_box = QGroupBox("CONNECTION"); com_box.setObjectName("panel")
         comL = QGridLayout(com_box); comL.setSpacing(12); comL.setContentsMargins(15,25,15,20)
         self.cb_port = QComboBox()
-        self.btn_refresh = QPushButton("Refrescar"); self.btn_refresh.clicked.connect(self.refresh_ports)
-        self.btn_conn = QPushButton("Conectar"); self.btn_conn.setObjectName("btnPrimary"); self.btn_conn.clicked.connect(self.toggle_conn)
+        self.btn_refresh = QPushButton("Refresh"); self.btn_refresh.clicked.connect(self.refresh_ports)
+        self.btn_conn = QPushButton("Connect"); self.btn_conn.setObjectName("btnPrimary"); self.btn_conn.clicked.connect(self.toggle_conn)
         comL.addWidget(self.cb_port, 0, 0, 1, 2); comL.addWidget(self.btn_refresh, 1, 0); comL.addWidget(self.btn_conn, 1, 1)
-        self.lbl_status = QLabel("<span style='color:#64748B;'>●</span> Desconectado"); self.lbl_status.setStyleSheet("font-weight: 800;")
+        self.lbl_status = QLabel("<span style='color:#64748B;'>●</span> Disconnected"); self.lbl_status.setStyleSheet("font-weight: 800;")
         comL.addWidget(self.lbl_status, 2, 0, 1, 2)
         sidebar_layout.addWidget(com_box)
           
-        cmd_box = QGroupBox("CONTROL MAESTRO"); cmd_box.setObjectName("panel")
+        cmd_box = QGroupBox("MASTER CONTROL"); cmd_box.setObjectName("panel")
         cmdL = QGridLayout(cmd_box); cmdL.setSpacing(12); cmdL.setContentsMargins(15,25,15,20)
-        self.btn_start = QPushButton("MONITOREAR"); self.btn_start.setObjectName("btnSuccess"); self.btn_start.clicked.connect(lambda: self.send_cmd('1'))
+        self.btn_start = QPushButton("MONITOR"); self.btn_start.setObjectName("btnSuccess"); self.btn_start.clicked.connect(lambda: self.send_cmd('1'))
         self.btn_stop  = QPushButton("STOP"); self.btn_stop.setObjectName("btnDanger"); self.btn_stop.clicked.connect(lambda: self.send_cmd('0'))
-        self.btn_calib = QPushButton("Calibrar Sensores"); self.btn_calib.setObjectName("btnInfo"); self.btn_calib.clicked.connect(lambda: self.send_cmd('3'))
-        self.btn_filter = QPushButton("Filtro y PSD (Activar)"); self.btn_filter.setObjectName("btnFilter"); self.btn_filter.setCheckable(True); self.btn_filter.clicked.connect(self.toggle_filter)
-        self.btn_record = QPushButton("NUEVO REGISTRO"); self.btn_record.setObjectName("btnPrimary"); self.btn_record.setMinimumHeight(55); self.btn_record.clicked.connect(self.open_record_dialog)
+        self.btn_calib = QPushButton("Calibrate Sensors"); self.btn_calib.setObjectName("btnInfo"); self.btn_calib.clicked.connect(lambda: self.send_cmd('3'))
+        self.btn_filter = QPushButton("Filter and PSD (Enable)"); self.btn_filter.setObjectName("btnFilter"); self.btn_filter.setCheckable(True); self.btn_filter.clicked.connect(self.toggle_filter)
+        self.btn_record = QPushButton("NEW RECORDING"); self.btn_record.setObjectName("btnPrimary"); self.btn_record.setMinimumHeight(55); self.btn_record.clicked.connect(self.open_record_dialog)
         cmdL.addWidget(self.btn_start, 0, 0); cmdL.addWidget(self.btn_stop, 0, 1)
         cmdL.addWidget(self.btn_calib, 1, 0, 1, 2); cmdL.addWidget(self.btn_filter, 2, 0, 1, 2); cmdL.addWidget(self.btn_record, 3, 0, 1, 2)
         sidebar_layout.addWidget(cmd_box)
@@ -708,35 +711,35 @@ class MainWindow(QMainWindow):
         top_bar.setGraphicsEffect(shadow_tb)
 
         top_bar_layout = QHBoxLayout(top_bar); top_bar_layout.setContentsMargins(20, 10, 20, 10)
-        self.btn_toggle_sidebar = QPushButton("☰ Menú Principal")
+        self.btn_toggle_sidebar = QPushButton("☰ Main Menu")
         self.btn_toggle_sidebar.setStyleSheet("QPushButton { background: transparent; color: #000000; border: none; font-size: 14px; font-weight: 800; } QPushButton:hover { color: #0EA5E9; }")
         self.btn_toggle_sidebar.clicked.connect(self.toggle_sidebar)
         top_bar_layout.addWidget(self.btn_toggle_sidebar); top_bar_layout.addStretch()
         main_area_layout.addWidget(top_bar)
 
         content_area = QWidget(); content_layout = QVBoxLayout(content_area)
-        content_layout.setContentsMargins(30, 25, 30, 30); content_layout.setSpacing(20)
+        content_layout.setContentsMargins(18, 14, 18, 16); content_layout.setSpacing(12)
 
         self.rec_panel = QGroupBox()
-        self.rec_panel.setStyleSheet("QGroupBox { background-color: #FFFFFF; border: 2px solid #EF4444; border-radius: 10px; }")
-        recL = QHBoxLayout(self.rec_panel); recL.setContentsMargins(20, 20, 20, 20)
-        self.lbl_rec_meta = QLabel("Preparando protocolo..."); self.lbl_rec_meta.setStyleSheet("font-size: 16px; font-weight: 900; color: #000000;")
-        self.lbl_countdown = QLabel(""); self.lbl_countdown.setStyleSheet("font-size: 18px; font-weight: 900; color: #EF4444;")
-        self.lbl_biopac_status = QLabel("TRIG: LOW"); self.lbl_biopac_status.setStyleSheet("color: #000000; font-family: Consolas; font-weight: 900; padding: 6px 12px; border: 2px solid #CBD5E1; border-radius: 6px;")
-        self.pbar = QProgressBar(); self.lbl_pct = QLabel("0%"); self.lbl_pct.setStyleSheet("font-family: Consolas; font-weight: 900; color: #000000;")
-        self.btn_cancel_rec = QPushButton("✕"); self.btn_cancel_rec.setObjectName("btnDanger"); self.btn_cancel_rec.setFixedSize(40, 40); self.btn_cancel_rec.clicked.connect(self.cancel_recording)
-        
-        rec_dot = QLabel("⚫ REC"); rec_dot.setStyleSheet("color:#EF4444; font-weight:900; font-size:18px;")
+        self.rec_panel.setStyleSheet("QGroupBox { background-color: #FFFFFF; border: 1.5px solid #D62728; border-radius: 8px; }")
+        recL = QHBoxLayout(self.rec_panel); recL.setContentsMargins(16, 10, 14, 10); recL.setSpacing(14)
+        self.lbl_rec_meta = QLabel("Preparing protocol..."); self.lbl_rec_meta.setStyleSheet("font-size: 14px; font-weight: 700; color: #0F172A;")
+        self.lbl_countdown = QLabel(""); self.lbl_countdown.setStyleSheet("font-family: 'Consolas', monospace; font-size: 15px; font-weight: 800; color: #D62728;")
+        self.lbl_biopac_status = QLabel("TRIG: LOW"); self.lbl_biopac_status.setStyleSheet("color: #475569; background-color: #F1F5F9; font-family: 'Consolas', monospace; font-size: 12px; font-weight: 800; padding: 5px 10px; border: 1px solid #CBD5E1; border-radius: 5px;")
+        self.pbar = QProgressBar(); self.pbar.setFixedWidth(180); self.lbl_pct = QLabel("0%"); self.lbl_pct.setStyleSheet("font-family: 'Consolas', monospace; font-size: 12px; font-weight: 700; color: #334155;")
+        self.btn_cancel_rec = QPushButton("✕"); self.btn_cancel_rec.setObjectName("btnDanger"); self.btn_cancel_rec.setFixedSize(32, 32); self.btn_cancel_rec.setStyleSheet("padding: 0px; font-size: 13px; font-weight: 800;"); self.btn_cancel_rec.clicked.connect(self.cancel_recording)
+
+        rec_dot = QLabel("● REC"); rec_dot.setStyleSheet("color: #D62728; font-weight: 800; font-size: 14px;")
         recL.addWidget(rec_dot); recL.addWidget(self.lbl_rec_meta, 1); recL.addWidget(self.lbl_countdown)
         recL.addWidget(self.lbl_biopac_status); recL.addWidget(self.pbar); recL.addWidget(self.lbl_pct); recL.addWidget(self.btn_cancel_rec)
         self.rec_panel.setVisible(False); content_layout.addWidget(self.rec_panel)
 
         self.grid_container = QWidget(); self.grid = QGridLayout(self.grid_container)
-        self.grid.setContentsMargins(0,0,0,0); self.grid.setSpacing(25)
+        self.grid.setContentsMargins(0, 0, 0, 0); self.grid.setSpacing(12)
         
         empty_widget = QWidget(); empty_lay = QVBoxLayout(empty_widget)
         empty_icon = QLabel("📡"); empty_icon.setFont(QFont("Segoe UI", 48)); empty_icon.setAlignment(Qt.AlignmentFlag.AlignCenter); empty_icon.setStyleSheet("color: #94A3B8;")
-        self.empty_state = QLabel("Esperando telemetría de sensores...\nConecte un puerto y presione 'MONITOREAR'")
+        self.empty_state = QLabel("Waiting for sensor telemetry...\nConnect a COM port and click 'MONITOR'")
         self.empty_state.setAlignment(Qt.AlignmentFlag.AlignCenter); self.empty_state.setFont(QFont("Segoe UI", 16, QFont.Weight.Bold)); self.empty_state.setStyleSheet("color: #475569;")
         empty_lay.addStretch(); empty_lay.addWidget(empty_icon); empty_lay.addWidget(self.empty_state); empty_lay.addStretch()
         self.grid.addWidget(empty_widget, 0, 0)
@@ -749,7 +752,7 @@ class MainWindow(QMainWindow):
 
     def toggle_sidebar(self):
         width = self.sidebar_widget.width()
-        target = 0 if width > 0 else 350
+        target = 0 if width > 0 else 305
         self.animation1 = QPropertyAnimation(self.sidebar_widget, b"minimumWidth")
         self.animation1.setDuration(250); self.animation1.setStartValue(width); self.animation1.setEndValue(target)
         self.animation1.setEasingCurve(QEasingCurve.Type.OutExpo)
@@ -764,7 +767,7 @@ class MainWindow(QMainWindow):
         self.log_area.verticalScrollBar().setValue(self.log_area.verticalScrollBar().maximum())
 
     def toggle_filter(self, checked):
-        if not SCIPY_AVAILABLE: self.log_message("Scipy no instalada.", "ERROR"); self.btn_filter.setChecked(False); return
+        if not SCIPY_AVAILABLE: self.log_message("SciPy is not installed.", "ERROR"); self.btn_filter.setChecked(False); return
         for card in self.cards.values(): card.set_filter_mode(checked)
 
     def update_button_states(self):
@@ -784,16 +787,16 @@ class MainWindow(QMainWindow):
             self._clear_grid(); self.slave_store.clear()
             if self.io.open(p):
                 self.connected = True
-                self.btn_conn.setText("Desconectar"); self.btn_conn.setObjectName("btnDanger")
+                self.btn_conn.setText("Disconnect"); self.btn_conn.setObjectName("btnDanger")
                 self.btn_conn.style().unpolish(self.btn_conn); self.btn_conn.style().polish(self.btn_conn)
                 self.lbl_status.setText(f"<span style='color:#10B981;'>●</span> ONLINE: {p}")
         else:
             if self.rec_active or self.is_calibrating: return
             self.io.write_cmd('b'); self.send_cmd('0'); self.io.close()
             self.connected = False; self._clear_grid(); self.slave_store.clear()
-            self.btn_conn.setText("Conectar"); self.btn_conn.setObjectName("btnPrimary")
+            self.btn_conn.setText("Connect"); self.btn_conn.setObjectName("btnPrimary")
             self.btn_conn.style().unpolish(self.btn_conn); self.btn_conn.style().polish(self.btn_conn)
-            self.lbl_status.setText("<span style='color:#9CA3AF;'>●</span> Desconectado")
+            self.lbl_status.setText("<span style='color:#9CA3AF;'>●</span> Disconnected")
         self.update_button_states()
 
     def send_cmd(self, cmd: str):
@@ -835,7 +838,7 @@ class MainWindow(QMainWindow):
                     if not self.biopac_pulse_fired:
                         self.io.write_cmd('B'); self.biopac_pulse_fired = True; self.rec_pulse_ts_us = ts 
                         self.lbl_biopac_status.setText("TRIG: HIGH")
-                        self.lbl_biopac_status.setStyleSheet("color: #000000; background-color: #10B981; border: 2px solid #059669; padding: 6px 12px; border-radius: 6px; font-weight: 900;")
+                        self.lbl_biopac_status.setStyleSheet("color: #FFFFFF; background-color: #009E73; border: 1px solid #007D5B; padding: 5px 10px; border-radius: 5px; font-family: Consolas; font-size: 12px; font-weight: 800;")
                     if self.count[sid] < self.rec_target_n:
                         self.saved[sid].append((ts, red, ir, ax, ay, az, gx, gy, gz, fs, ts, battery_mv))
                         self.count[sid] += 1
@@ -843,7 +846,7 @@ class MainWindow(QMainWindow):
     def _reflow(self):
         if not self.order: self.grid.addWidget(self.empty_state.parentWidget(), 0, 0); return
         self.empty_state.parentWidget().setVisible(False)
-        cols = 1 if len(self.order) <= 2 else 2
+        cols = 3 if len(self.order) == 3 else (1 if len(self.order) == 1 else 2)
         for sid, w in self.cards.items():
             try: self.grid.removeWidget(w)
             except RuntimeError: pass
@@ -878,7 +881,7 @@ class MainWindow(QMainWindow):
 
     def open_record_dialog(self):
         if not self.connected or self.rec_active or self.is_calibrating: return
-        if not self.slave_store: return QMessageBox.warning(self, "Atención", "No hay dispositivos conectados para grabar.")
+        if not self.slave_store: return QMessageBox.warning(self, "Warning", "No connected devices available to record.")
         dlg = RecordConfigDialog(self)
         if dlg.exec() == QDialog.DialogCode.Accepted:
             su, na, st, du = dlg.values()
@@ -894,7 +897,7 @@ class MainWindow(QMainWindow):
         self.biopac_pulse_fired = False; self.rec_pulse_ts_us = None
         self.participants.clear(); self.participants_frozen = False
         self.first_ts.clear(); self.align_us = None; self.count.clear(); self.saved.clear(); self.drop_left.clear()
-        self.lbl_rec_meta.setText(f"Sujeto {subj}: {name} | {stage} | {dur_s}s"); self.rec_panel.setVisible(True)
+        self.lbl_rec_meta.setText(f"Subject {subj}: {name} | {stage} | {dur_s}s"); self.rec_panel.setVisible(True)
         self.send_cmd('0'); self.send_cmd('3')
         self.calib_timeout_timer.start(CALIBRATION_TIMEOUT_MS)
 
@@ -979,7 +982,7 @@ class MainWindow(QMainWindow):
         self.update_button_states(); self._clear_grid(); self.slave_store.clear()
 
     def _export_csvs(self):
-        folder = QFileDialog.getExistingDirectory(self, "Guardar CSV Unificado")
+        folder = QFileDialog.getExistingDirectory(self, "Save Merged CSV")
         if not folder: return
         ts_label = datetime.now().strftime("%Y%m%d_%H%M%S")
         subj = self.rec_meta.get("subject","NA")
@@ -1009,9 +1012,9 @@ class MainWindow(QMainWindow):
                             full_row.extend([sid, i * step_us, red, ir, ax, ay, az, gx, gy, gz, f"{fs:.6f}", ts_original, battery_mv, lipo_voltage_to_percent(battery_mv / 1000.0) if battery_mv > 0 else "NA"])
                         else: full_row.extend(["NA"] * len(base_cols))
                     w.writerow(full_row)
-            QMessageBox.information(self, "Éxito", f"Datos unificados guardados en:\n{path}")
+            QMessageBox.information(self, "Success", f"Merged data saved to:\n{path}")
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"No se pudo guardar el archivo:\n{e}")
+            QMessageBox.critical(self, "Error", f"Could not save file:\n{e}")
 
     def closeEvent(self, e):
         self.timer.stop(); self.progress_timer.stop(); self.countdown_timer.stop(); self.calib_timeout_timer.stop()

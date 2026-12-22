@@ -57,9 +57,9 @@ SLAVE_LOCATIONS = {
 }
 
 LOCATION_ACCENT = {
-    "Retroauricular": "#8B5CF6", 
-    "Wrist": "#3B82F6",         
-    "Index Finger": "#10B981",
+    "Retroauricular": "#0072B2",
+    "Wrist": "#E69F00",
+    "Index Finger": "#009E73",
 }
 DEFAULT_ACCENT = "#6B7280"
 
@@ -114,7 +114,7 @@ class BatteryWidget(QWidget):
         painter.setBrush(QBrush(QColor("#9CA3AF"))); painter.drawRoundedRect(term_rect, 1, 1)
 
         if self.is_valid:
-            color = QColor("#10B981") if self.pct >= 50 else QColor("#F59E0B") if self.pct >= 20 else QColor("#EF4444")
+            color = QColor("#009E73") if self.pct >= 50 else QColor("#E69F00") if self.pct >= 20 else QColor("#D62728")
             fill_width = max(0, ((w - 5) * self.pct) / 100.0)
             if fill_width > 0:
                 painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(QBrush(color))
@@ -265,65 +265,65 @@ class SlaveCard(QWidget):
 
         self.container = QFrame(self)
         self.container.setStyleSheet("""
-            QFrame { background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 12px; }
+            QFrame { background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; }
         """)
         shadow = QGraphicsDropShadowEffect(self)
-        shadow.setBlurRadius(15); shadow.setXOffset(0); shadow.setYOffset(4); shadow.setColor(QColor(0, 0, 0, 15))
+        shadow.setBlurRadius(12); shadow.setXOffset(0); shadow.setYOffset(2); shadow.setColor(QColor(15, 23, 42, 16))
         self.container.setGraphicsEffect(shadow)
 
-        main_lay = QVBoxLayout(self); main_lay.setContentsMargins(5, 5, 5, 5)
+        main_lay = QVBoxLayout(self); main_lay.setContentsMargins(3, 3, 3, 3)
         main_lay.addWidget(self.container)
 
-        card_layout = QVBoxLayout(self.container); card_layout.setContentsMargins(20,20,20,20); card_layout.setSpacing(15)
-        
+        card_layout = QVBoxLayout(self.container); card_layout.setContentsMargins(14, 14, 14, 14); card_layout.setSpacing(10)
+
         accent_bar = QFrame(); accent_bar.setFixedHeight(4)
         accent_bar.setStyleSheet(f"background-color: {accent}; border: none; border-radius: 2px;")
         card_layout.addWidget(accent_bar)
 
-        title_layout = QHBoxLayout()
-        self.heartbeat_label = QLabel("●"); self.heartbeat_label.setFont(QFont("Segoe UI", 16)); self.heartbeat_label.setStyleSheet("border: none; background: transparent;")
-        title_label = QLabel(f"{loc_name} ({self.slave_id})"); title_label.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold)); title_label.setStyleSheet("color: #000000; border: none; background: transparent;")
+        title_layout = QHBoxLayout(); title_layout.setSpacing(6)
+        self.heartbeat_label = QLabel("●"); self.heartbeat_label.setStyleSheet("font-size: 14px; border: none; background: transparent;")
+        title_label = QLabel(f"{loc_name} ({self.slave_id})"); title_label.setStyleSheet("font-size: 14px; font-weight: 700; color: #0F172A; border: none; background: transparent;")
         title_layout.addWidget(self.heartbeat_label); title_layout.addWidget(title_label); title_layout.addStretch()
-          
-        self.l_fs = QLabel("Fs: -- Hz"); self.l_fs.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold)); self.l_fs.setStyleSheet("color: #000000; background: #F1F5F9; padding: 4px 10px; border-radius: 6px; border: 1px solid #CBD5E1;")
+
+        self.l_fs = QLabel("Fs: -- Hz"); self.l_fs.setStyleSheet("font-size: 11px; font-weight: 700; color: #334155; background: #F1F5F9; padding: 3px 8px; border-radius: 5px; border: 1px solid #CBD5E1;")
         title_layout.addWidget(self.l_fs)
         self.battery_ui = BatteryWidget(); title_layout.addWidget(self.battery_ui)
         card_layout.addLayout(title_layout)
 
-        hr_row = QHBoxLayout()
-        self.l_hr_icon = QLabel("♥"); self.l_hr_icon.setFont(QFont("Segoe UI", 24)); self.l_hr_icon.setStyleSheet("color: #EF4444; border: none; background: transparent;")
-        self.l_hr_value = QLabel("--"); self.l_hr_value.setFont(QFont("Segoe UI", 36, QFont.Weight.Black)); self.l_hr_value.setStyleSheet("color: #0EA5E9; border: none; background: transparent;")
-        self.l_hr_unit = QLabel("BPM"); self.l_hr_unit.setFont(QFont("Segoe UI", 11, QFont.Weight.Bold)); self.l_hr_unit.setStyleSheet("color: #000000; border: none; background: transparent;"); self.l_hr_unit.setAlignment(Qt.AlignmentFlag.AlignBottom)
+        hr_row = QHBoxLayout(); hr_row.setSpacing(6)
+        self.l_hr_icon = QLabel("♥"); self.l_hr_icon.setStyleSheet("font-size: 20px; color: #D62728; border: none; background: transparent;")
+        self.l_hr_value = QLabel("--"); self.l_hr_value.setStyleSheet("font-size: 30px; font-weight: 800; color: #0F172A; border: none; background: transparent;")
+        self.l_hr_unit = QLabel("BPM"); self.l_hr_unit.setStyleSheet("font-size: 11px; font-weight: 700; color: #64748B; padding-bottom: 4px; border: none; background: transparent;"); self.l_hr_unit.setAlignment(Qt.AlignmentFlag.AlignBottom)
         hr_row.addWidget(self.l_hr_icon); hr_row.addWidget(self.l_hr_value); hr_row.addWidget(self.l_hr_unit); hr_row.addStretch()
 
-        hr_status_col = QVBoxLayout()
-        self.l_hr_status = QLabel("Searching signal..."); self.l_hr_status.setFont(QFont("Segoe UI", 10)); self.l_hr_status.setStyleSheet("color: #000000; font-weight: 800; border: none; background: transparent;"); self.l_hr_status.setAlignment(Qt.AlignmentFlag.AlignRight)
-        self.hr_quality_bar = QProgressBar(); self.hr_quality_bar.setFixedSize(80, 8); self.hr_quality_bar.setTextVisible(False)
-        self.hr_quality_bar.setStyleSheet("QProgressBar { border: 1px solid #CBD5E1; background: #F1F5F9; border-radius: 4px; } QProgressBar::chunk { background-color: #6B7280; border-radius: 3px; }")
+        hr_status_col = QVBoxLayout(); hr_status_col.setSpacing(4)
+        self.l_hr_status = QLabel("Searching signal..."); self.l_hr_status.setStyleSheet("font-size: 11px; color: #475569; font-weight: 700; border: none; background: transparent;"); self.l_hr_status.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.hr_quality_bar = QProgressBar(); self.hr_quality_bar.setFixedSize(92, 7); self.hr_quality_bar.setTextVisible(False)
+        self.hr_quality_bar.setStyleSheet("QProgressBar { border: 1px solid #CBD5E1; background: #F1F5F9; border-radius: 3px; } QProgressBar::chunk { background-color: #64748B; border-radius: 3px; }")
         hr_status_col.addWidget(self.l_hr_status); hr_status_col.addWidget(self.hr_quality_bar)
         hr_row.addLayout(hr_status_col); card_layout.addLayout(hr_row)
 
         self.tabs = QTabWidget()
         self.tabs.setStyleSheet("""
-            QTabWidget::pane { border: 1px solid #CBD5E1; border-radius: 8px; background: #FFFFFF; }
-            QTabBar::tab { background: #F1F5F9; color: #000000; padding: 8px 16px; border: 1px solid #CBD5E1; border-bottom: none; border-top-left-radius: 6px; border-top-right-radius: 6px; font-weight: 800; margin-right: 2px; }
-            QTabBar::tab:selected { background: #FFFFFF; color: #0EA5E9; border-bottom: 2px solid #0EA5E9; }
-            QTabBar::tab:hover:!selected { background: #E2E8F0; }
+            QTabWidget::pane { border: 1px solid #E2E8F0; border-radius: 6px; background: #FFFFFF; }
+            QTabBar::tab { background: #F8FAFC; color: #475569; padding: 6px 12px; border: 1px solid #E2E8F0; border-bottom: none; border-top-left-radius: 5px; border-top-right-radius: 5px; font-size: 11px; font-weight: 700; margin-right: 2px; }
+            QTabBar::tab:selected { background: #FFFFFF; color: #0072B2; border-bottom: 2px solid #0072B2; }
+            QTabBar::tab:hover:!selected { background: #F1F5F9; }
         """)
 
-        tab_time = QWidget(); lay_time = QVBoxLayout(tab_time); lay_time.setContentsMargins(8,8,8,8)
+        tab_time = QWidget(); lay_time = QVBoxLayout(tab_time); lay_time.setContentsMargins(6, 6, 6, 6); lay_time.setSpacing(6)
         ax_ir, ax_red = OneDecimalAxis(orientation='bottom'), OneDecimalAxis(orientation='bottom')
         self.plot_ir, self.plot_red = pg.PlotWidget(axisItems={'bottom': ax_ir}), pg.PlotWidget(axisItems={'bottom': ax_red})
-          
-        C_IR, C_RED, C_IMU = '#0284C7', '#DC2626', '#D97706' 
+
+        C_IR, C_RED, C_IMU = '#0072B2', '#D62728', '#E69F00'
 
         for p in (self.plot_ir, self.plot_red):
-            p.setMinimumHeight(130); p.showGrid(x=True, y=True, alpha=0.2); p.setMenuEnabled(False); p.enableAutoRange(axis='y', enable=True); p.getPlotItem().getViewBox().setMouseEnabled(x=False, y=False); p.getPlotItem().invertY(True)
+            p.setMinimumHeight(175); p.showGrid(x=True, y=True, alpha=0.18); p.setMenuEnabled(False); p.enableAutoRange(axis='y', enable=True); p.getPlotItem().getViewBox().setMouseEnabled(x=False, y=False); p.getPlotItem().invertY(True)
             p.getAxis('bottom').setPen(pg.mkPen('#CBD5E1')); p.getAxis('left').setPen(pg.mkPen('#CBD5E1'))
-            p.getAxis('bottom').setTextPen('#000000'); p.getAxis('left').setTextPen('#000000')
+            p.getAxis('bottom').setTextPen('#334155'); p.getAxis('left').setTextPen('#334155')
 
         self.plot_ir.setLabel('left', 'IR', color=C_IR); self.plot_red.setLabel('left', 'RED', color=C_RED); self.plot_red.setXLink(self.plot_ir)
-        self.c_ir = self.plot_ir.plot(pen=pg.mkPen(C_IR, width=2)); self.c_red = self.plot_red.plot(pen=pg.mkPen(C_RED, width=2))
+        self.c_ir = self.plot_ir.plot(pen=pg.mkPen(C_IR, width=2.0)); self.c_red = self.plot_red.plot(pen=pg.mkPen(C_RED, width=2.0))
         
         pen_pulse = pg.mkPen('#10B981', style=Qt.PenStyle.DashLine, width=1.5)
         self.pulse_line_ir, self.pulse_line_red = pg.InfiniteLine(pos=0, angle=90, movable=False, pen=pen_pulse), pg.InfiniteLine(pos=0, angle=90, movable=False, pen=pen_pulse)
@@ -351,16 +351,16 @@ class SlaveCard(QWidget):
         lay_welch.addWidget(self.plot_welch); self.tabs.addTab(tab_welch, "Welch Spectrum (Artifact Mitigation)")
         card_layout.addWidget(self.tabs, 1)
 
-        imu_frame = QFrame(); imu_frame.setStyleSheet("background-color: #F8FAFC; border-radius: 8px; border: 1px solid #CBD5E1;")
-        imu_layout = QHBoxLayout(imu_frame); imu_layout.setContentsMargins(15,12,15,12)
-        def _imu_block(caption):
-            block = QVBoxLayout(); block.setSpacing(2)
-            cap = QLabel(caption); cap.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold)); cap.setStyleSheet(f"color: {self.accent_color}; border: none; background: transparent;")
-            val = QLabel("X: ---   Y: ---   Z: ---"); val.setFont(QFont("Consolas", 11, QFont.Weight.Bold)); val.setStyleSheet("color: #000000; border: none; background: transparent;")
-            block.addWidget(cap); block.addWidget(val); return block, val
-        acc_block, self.lbl_acc = _imu_block("ACCELEROMETER")
-        gyro_block, self.lbl_gyro = _imu_block("GYROSCOPE")
-        imu_layout.addLayout(acc_block); imu_layout.addLayout(gyro_block)
+        imu_frame = QFrame(); imu_frame.setStyleSheet("background-color: #F8FAFC; border-radius: 7px; border: 1px solid #E2E8F0;")
+        imu_layout = QVBoxLayout(imu_frame); imu_layout.setContentsMargins(10, 8, 10, 8); imu_layout.setSpacing(4)
+        def _imu_row(caption):
+            row = QHBoxLayout(); row.setSpacing(8)
+            cap = QLabel(caption); cap.setFixedWidth(92); cap.setStyleSheet(f"font-size: 10px; font-weight: 800; color: {self.accent_color}; border: none; background: transparent;")
+            val = QLabel("X: ---   Y: ---   Z: ---"); val.setStyleSheet("font-family: 'Consolas', monospace; font-size: 11px; font-weight: 700; color: #1E293B; border: none; background: transparent;")
+            row.addWidget(cap); row.addWidget(val, 1); return row, val
+        acc_row, self.lbl_acc = _imu_row("ACCEL (raw)")
+        gyro_row, self.lbl_gyro = _imu_row("GYRO (raw)")
+        imu_layout.addLayout(acc_row); imu_layout.addLayout(gyro_row)
         card_layout.addWidget(imu_frame)
 
     def set_filter_mode(self, enabled: bool):
@@ -369,7 +369,7 @@ class SlaveCard(QWidget):
             self.filt_zi_ir = self.filt_zi_red = self.filt_offset_ir = self.filt_offset_red = self.filt_last_x_sec = None
             self.filt_hist_t.clear(); self.filt_hist_ir.clear(); self.filt_hist_red.clear()
         suffix = " (Filt)" if enabled else ""
-        self.plot_ir.setLabel('left', f'IR{suffix}', color='#0284C7'); self.plot_red.setLabel('left', f'RED{suffix}', color='#DC2626')
+        self.plot_ir.setLabel('left', f'IR{suffix}', color='#0072B2'); self.plot_red.setLabel('left', f'RED{suffix}', color='#D62728')
 
     def update_heartbeat(self, last_rx_time: float):
         dt = time.monotonic() - last_rx_time
@@ -395,7 +395,7 @@ class SlaveCard(QWidget):
         self.l_hr_value.setText(f"{self.hr_ema:.0f}")
         self.hr_freq_line.setPos(self.hr_ema / 60.0); self.hr_freq_line.setVisible(True)
 
-        color = "#10B981" if sqi >= 0.85 else "#F59E0B"
+        color = "#009E73" if sqi >= 0.85 else "#D97706"
         self.l_hr_status.setText("Strong signal" if sqi >= 0.85 else "Acceptable signal")
         self.l_hr_status.setStyleSheet(f"color: {color}; font-weight: bold; border: none; background: transparent;")
         self.hr_quality_bar.setStyleSheet(f"QProgressBar::chunk {{ background-color: {color}; }}")
@@ -494,22 +494,23 @@ class RecordConfigDialog(QDialog):
         self.setModal(True); self._build()
     def _build(self):
         self.setStyleSheet("""
-            QDialog { background-color: #F8FAFC; }
-            QLabel { color: #000000; font-size: 14px; font-weight: 800; font-family: 'Segoe UI'; }
-            QLineEdit, QComboBox { 
-                background-color: #FFFFFF; color: #000000; border: 1px solid #CBD5E1; 
-                border-radius: 6px; padding: 8px; font-size: 14px; font-family: 'Segoe UI';
-                font-weight: 800;
+            QDialog { background-color: #FFFFFF; }
+            QLabel { color: #1E293B; font-size: 13px; font-weight: 700; font-family: 'Segoe UI'; }
+            QLineEdit, QComboBox {
+                background-color: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1;
+                border-radius: 6px; padding: 8px 10px; font-size: 13px; font-family: 'Segoe UI';
+                font-weight: 600;
             }
-            QComboBox QAbstractItemView { 
-                background-color: #FFFFFF; color: #000000; 
-                selection-background-color: #BAE6FD; selection-color: #000000; 
+            QLineEdit:focus, QComboBox:focus { border: 1.5px solid #0072B2; background-color: #FFFFFF; }
+            QComboBox QAbstractItemView {
+                background-color: #FFFFFF; color: #0F172A;
+                selection-background-color: #E0F2FE; selection-color: #0F172A;
             }
-            QPushButton { 
-                background-color: #7DD3FC; color: #000000; border: 1px solid #38BDF8; 
-                border-radius: 6px; padding: 10px 20px; font-weight: 800; font-family: 'Segoe UI';
+            QPushButton {
+                background-color: #F1F5F9; color: #1E293B; border: 1px solid #CBD5E1;
+                border-radius: 6px; padding: 8px 20px; font-size: 13px; font-weight: 700; font-family: 'Segoe UI';
             }
-            QPushButton:hover { background-color: #38BDF8; }
+            QPushButton:hover { background-color: #E2E8F0; }
         """)
         lay = QVBoxLayout(self); form = QFormLayout(); form.setSpacing(15)
         self.e_num, self.e_name = QLineEdit(), QLineEdit()
@@ -519,6 +520,9 @@ class RecordConfigDialog(QDialog):
         form.addRow("Protocol stage:", self.cb_stage); form.addRow("Duration:", self.cb_time)
         lay.addLayout(form); lay.addItem(QSpacerItem(10, 20))
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        ok_btn = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        if ok_btn:
+            ok_btn.setStyleSheet("background-color: #0072B2; color: #FFFFFF; border: 1px solid #005A8D; border-radius: 6px; padding: 8px 24px; font-weight: 700;")
         self.buttons.accepted.connect(self.accept); self.buttons.rejected.connect(self.reject)
         lay.addWidget(self.buttons)
     def values(self):
@@ -593,63 +597,63 @@ class MainWindow(QMainWindow):
     def _style(self):
         self.setStyleSheet("""
             * { outline: none; }
-            QMainWindow, QWidget#central { background-color: #F1F5F9; } 
-            QWidget { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 13px; color: #000000; }
-            QStatusBar { background-color: #FFFFFF; color: #000000; border-top: 1px solid #CBD5E1; }
-            
-            QComboBox { 
-                background-color: #FFFFFF; color: #000000; 
-                border: 1px solid #9CA3AF; padding: 8px 12px; border-radius: 6px; 
-                font-weight: 800;
+            QMainWindow, QWidget#central { background-color: #F1F5F9; }
+            QWidget { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-size: 12px; color: #1E293B; }
+            QStatusBar { background-color: #FFFFFF; color: #1E293B; border-top: 1px solid #CBD5E1; }
+
+            QComboBox {
+                background-color: #F8FAFC; color: #0F172A;
+                border: 1px solid #CBD5E1; padding: 7px 10px; border-radius: 6px;
+                font-weight: 600;
             }
-            QComboBox QAbstractItemView { 
-                background-color: #FFFFFF; color: #000000; 
-                selection-background-color: #BAE6FD; selection-color: #000000; 
+            QComboBox QAbstractItemView {
+                background-color: #FFFFFF; color: #0F172A;
+                selection-background-color: #E0F2FE; selection-color: #0F172A;
             }
-            
-            QPushButton { 
-                background-color: #F8FAFC; color: #000000; border: 1px solid #9CA3AF; 
-                padding: 10px 18px; border-radius: 6px; font-weight: 800; 
+
+            QPushButton {
+                background-color: #F8FAFC; color: #1E293B; border: 1px solid #CBD5E1;
+                padding: 8px 14px; border-radius: 6px; font-weight: 700;
             }
-            QPushButton:hover { background-color: #E2E8F0; border-color: #64748B; }
-            QPushButton:disabled { background-color: #E5E7EB; color: #9CA3AF; border-color: transparent; }
-            
-            QPushButton#btnPrimary { background-color: #BAE6FD; color: #000000; border: 1px solid #7DD3FC; } 
-            QPushButton#btnPrimary:hover { background-color: #7DD3FC; }
-            
-            QPushButton#btnSuccess { background-color: #D1FAE5; color: #000000; border: 1px solid #6EE7B7; } 
-            QPushButton#btnSuccess:hover { background-color: #6EE7B7; }
-            
-            QPushButton#btnDanger { background-color: #FEE2E2; color: #000000; border: 1px solid #FCA5A5; } 
-            QPushButton#btnDanger:hover { background-color: #FCA5A5; }
-            
-            QPushButton#btnInfo { background-color: #EDE9FE; color: #000000; border: 1px solid #C4B5FD; } 
-            QPushButton#btnInfo:hover { background-color: #C4B5FD; }
-            
-            QPushButton#btnFilter { background-color: #FFFFFF; color: #000000; border: 1px solid #9CA3AF; }
-            QPushButton#btnFilter:checked { background-color: #BAE6FD; color: #000000; border: 1px solid #7DD3FC; }
-            
-            QGroupBox#panel { 
-                border: 2px solid #CBD5E1; border-radius: 10px; margin-top: 12px; 
-                background-color: #FFFFFF; font-weight: 900; color: #000000; 
+            QPushButton:hover { background-color: #E2E8F0; border-color: #94A3B8; }
+            QPushButton:disabled { background-color: #F1F5F9; color: #94A3B8; border-color: #E2E8F0; }
+
+            QPushButton#btnPrimary { background-color: #0072B2; color: #FFFFFF; border: 1px solid #005A8D; }
+            QPushButton#btnPrimary:hover { background-color: #005A8D; }
+
+            QPushButton#btnSuccess { background-color: #009E73; color: #FFFFFF; border: 1px solid #007D5B; }
+            QPushButton#btnSuccess:hover { background-color: #007D5B; }
+
+            QPushButton#btnDanger { background-color: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
+            QPushButton#btnDanger:hover { background-color: #FEE2E2; }
+
+            QPushButton#btnInfo { background-color: #F8FAFC; color: #1E293B; border: 1px solid #94A3B8; }
+            QPushButton#btnInfo:hover { background-color: #E2E8F0; }
+
+            QPushButton#btnFilter { background-color: #F8FAFC; color: #1E293B; border: 1px solid #94A3B8; }
+            QPushButton#btnFilter:checked { background-color: #E0F2FE; color: #005A8D; border: 1.5px solid #0072B2; }
+
+            QGroupBox#panel {
+                border: 1px solid #CBD5E1; border-radius: 8px; margin-top: 12px;
+                background-color: #FFFFFF; font-size: 11px; font-weight: 800; color: #334155;
             }
-            QGroupBox#panel::title { 
-                subcontrol-origin: margin; left: 12px; bottom: -8px; 
-                background-color: #F1F5F9; color: #000000; padding: 4px 10px; 
-                border-radius: 4px; border: 1px solid #CBD5E1; 
+            QGroupBox#panel::title {
+                subcontrol-origin: margin; left: 10px; bottom: -7px;
+                background-color: #FFFFFF; color: #334155; padding: 1px 6px;
+                border-radius: 3px;
             }
-            
-            QTextEdit { 
-                background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 6px; 
-                color: #000000; font-family: 'Consolas', monospace; padding: 8px; font-weight: 600;
+
+            QTextEdit {
+                background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px;
+                color: #334155; font-family: 'Consolas', monospace; font-size: 11px; padding: 6px;
             }
-            
-            QProgressBar { 
-                border: 1px solid #CBD5E1; background-color: #F8FAFC; 
-                height: 12px; border-radius: 6px; text-align: center; color: transparent; 
+
+            QProgressBar {
+                border: 1px solid #CBD5E1; background-color: #F1F5F9;
+                height: 10px; border-radius: 5px; text-align: center; color: transparent;
             }
-            QProgressBar::chunk { background-color: #10B981; border-radius: 5px; }
-            
+            QProgressBar::chunk { background-color: #0072B2; border-radius: 4px; }
+
             QScrollArea { background-color: transparent; border: none; }
             QScrollArea > QWidget > QWidget { background-color: transparent; }
         """)
@@ -659,13 +663,13 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         main_layout = QHBoxLayout(central); main_layout.setContentsMargins(0,0,0,0); main_layout.setSpacing(0)
 
-        self.sidebar_widget = QWidget(); self.sidebar_widget.setFixedWidth(350)
-        self.sidebar_widget.setStyleSheet("background-color: #FFFFFF; border-right: 2px solid #CBD5E1;")
-        sidebar_layout = QVBoxLayout(self.sidebar_widget); sidebar_layout.setContentsMargins(20,30,20,30); sidebar_layout.setSpacing(20)
+        self.sidebar_widget = QWidget(); self.sidebar_widget.setObjectName("sidebar"); self.sidebar_widget.setFixedWidth(305)
+        self.sidebar_widget.setStyleSheet("QWidget#sidebar { background-color: #F8FAFC; border-right: 1px solid #CBD5E1; }")
+        sidebar_layout = QVBoxLayout(self.sidebar_widget); sidebar_layout.setContentsMargins(16, 18, 16, 18); sidebar_layout.setSpacing(14)
 
         title_row = QHBoxLayout()
-        title = QLabel("SPEC-P6 STUDIO"); title.setFont(QFont("Segoe UI", 16, QFont.Weight.Black)); title.setStyleSheet("color: #000000; border: none;")
-        version_pill = QLabel("PRO"); version_pill.setStyleSheet("color: #000000; background-color: #6EE7B7; border-radius: 4px; padding: 2px 6px; font-weight: 900; border: none;")
+        title = QLabel("SPEC-P6 SUITE"); title.setStyleSheet("font-size: 16px; font-weight: 800; color: #0F172A; border: none; background: transparent;")
+        version_pill = QLabel("v1.1"); version_pill.setStyleSheet("font-size: 11px; color: #0072B2; background-color: #E0F2FE; border: 1px solid #BAE6FD; border-radius: 4px; padding: 2px 7px; font-weight: 700;")
         title_row.addWidget(title); title_row.addWidget(version_pill); title_row.addStretch()
         sidebar_layout.addLayout(title_row)
 
@@ -714,24 +718,24 @@ class MainWindow(QMainWindow):
         main_area_layout.addWidget(top_bar)
 
         content_area = QWidget(); content_layout = QVBoxLayout(content_area)
-        content_layout.setContentsMargins(30, 25, 30, 30); content_layout.setSpacing(20)
+        content_layout.setContentsMargins(18, 14, 18, 16); content_layout.setSpacing(12)
 
         self.rec_panel = QGroupBox()
-        self.rec_panel.setStyleSheet("QGroupBox { background-color: #FFFFFF; border: 2px solid #EF4444; border-radius: 10px; }")
-        recL = QHBoxLayout(self.rec_panel); recL.setContentsMargins(20, 20, 20, 20)
-        self.lbl_rec_meta = QLabel("Preparing protocol..."); self.lbl_rec_meta.setStyleSheet("font-size: 16px; font-weight: 900; color: #000000;")
-        self.lbl_countdown = QLabel(""); self.lbl_countdown.setStyleSheet("font-size: 18px; font-weight: 900; color: #EF4444;")
-        self.lbl_biopac_status = QLabel("TRIG: LOW"); self.lbl_biopac_status.setStyleSheet("color: #000000; font-family: Consolas; font-weight: 900; padding: 6px 12px; border: 2px solid #CBD5E1; border-radius: 6px;")
-        self.pbar = QProgressBar(); self.lbl_pct = QLabel("0%"); self.lbl_pct.setStyleSheet("font-family: Consolas; font-weight: 900; color: #000000;")
-        self.btn_cancel_rec = QPushButton("✕"); self.btn_cancel_rec.setObjectName("btnDanger"); self.btn_cancel_rec.setFixedSize(40, 40); self.btn_cancel_rec.clicked.connect(self.cancel_recording)
-        
-        rec_dot = QLabel("⚫ REC"); rec_dot.setStyleSheet("color:#EF4444; font-weight:900; font-size:18px;")
+        self.rec_panel.setStyleSheet("QGroupBox { background-color: #FFFFFF; border: 1.5px solid #D62728; border-radius: 8px; }")
+        recL = QHBoxLayout(self.rec_panel); recL.setContentsMargins(16, 10, 14, 10); recL.setSpacing(14)
+        self.lbl_rec_meta = QLabel("Preparing protocol..."); self.lbl_rec_meta.setStyleSheet("font-size: 14px; font-weight: 700; color: #0F172A;")
+        self.lbl_countdown = QLabel(""); self.lbl_countdown.setStyleSheet("font-family: 'Consolas', monospace; font-size: 15px; font-weight: 800; color: #D62728;")
+        self.lbl_biopac_status = QLabel("TRIG: LOW"); self.lbl_biopac_status.setStyleSheet("color: #475569; background-color: #F1F5F9; font-family: 'Consolas', monospace; font-size: 12px; font-weight: 800; padding: 5px 10px; border: 1px solid #CBD5E1; border-radius: 5px;")
+        self.pbar = QProgressBar(); self.pbar.setFixedWidth(180); self.lbl_pct = QLabel("0%"); self.lbl_pct.setStyleSheet("font-family: 'Consolas', monospace; font-size: 12px; font-weight: 700; color: #334155;")
+        self.btn_cancel_rec = QPushButton("✕"); self.btn_cancel_rec.setObjectName("btnDanger"); self.btn_cancel_rec.setFixedSize(32, 32); self.btn_cancel_rec.setStyleSheet("padding: 0px; font-size: 13px; font-weight: 800;"); self.btn_cancel_rec.clicked.connect(self.cancel_recording)
+
+        rec_dot = QLabel("● REC"); rec_dot.setStyleSheet("color: #D62728; font-weight: 800; font-size: 14px;")
         recL.addWidget(rec_dot); recL.addWidget(self.lbl_rec_meta, 1); recL.addWidget(self.lbl_countdown)
         recL.addWidget(self.lbl_biopac_status); recL.addWidget(self.pbar); recL.addWidget(self.lbl_pct); recL.addWidget(self.btn_cancel_rec)
         self.rec_panel.setVisible(False); content_layout.addWidget(self.rec_panel)
 
         self.grid_container = QWidget(); self.grid = QGridLayout(self.grid_container)
-        self.grid.setContentsMargins(0,0,0,0); self.grid.setSpacing(25)
+        self.grid.setContentsMargins(0, 0, 0, 0); self.grid.setSpacing(12)
         
         empty_widget = QWidget(); empty_lay = QVBoxLayout(empty_widget)
         empty_icon = QLabel("📡"); empty_icon.setFont(QFont("Segoe UI", 48)); empty_icon.setAlignment(Qt.AlignmentFlag.AlignCenter); empty_icon.setStyleSheet("color: #94A3B8;")
@@ -748,7 +752,7 @@ class MainWindow(QMainWindow):
 
     def toggle_sidebar(self):
         width = self.sidebar_widget.width()
-        target = 0 if width > 0 else 350
+        target = 0 if width > 0 else 305
         self.animation1 = QPropertyAnimation(self.sidebar_widget, b"minimumWidth")
         self.animation1.setDuration(250); self.animation1.setStartValue(width); self.animation1.setEndValue(target)
         self.animation1.setEasingCurve(QEasingCurve.Type.OutExpo)
@@ -834,7 +838,7 @@ class MainWindow(QMainWindow):
                     if not self.biopac_pulse_fired:
                         self.io.write_cmd('B'); self.biopac_pulse_fired = True; self.rec_pulse_ts_us = ts 
                         self.lbl_biopac_status.setText("TRIG: HIGH")
-                        self.lbl_biopac_status.setStyleSheet("color: #000000; background-color: #10B981; border: 2px solid #059669; padding: 6px 12px; border-radius: 6px; font-weight: 900;")
+                        self.lbl_biopac_status.setStyleSheet("color: #FFFFFF; background-color: #009E73; border: 1px solid #007D5B; padding: 5px 10px; border-radius: 5px; font-family: Consolas; font-size: 12px; font-weight: 800;")
                     if self.count[sid] < self.rec_target_n:
                         self.saved[sid].append((ts, red, ir, ax, ay, az, gx, gy, gz, fs, ts, battery_mv))
                         self.count[sid] += 1
@@ -842,7 +846,7 @@ class MainWindow(QMainWindow):
     def _reflow(self):
         if not self.order: self.grid.addWidget(self.empty_state.parentWidget(), 0, 0); return
         self.empty_state.parentWidget().setVisible(False)
-        cols = 1 if len(self.order) <= 2 else 2
+        cols = 3 if len(self.order) == 3 else (1 if len(self.order) == 1 else 2)
         for sid, w in self.cards.items():
             try: self.grid.removeWidget(w)
             except RuntimeError: pass

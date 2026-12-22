@@ -15,6 +15,7 @@ The PCB is designed for a hybrid assembly approach to minimize automated manufac
 2. **Top Layer (Manual/THT):** The top layer is reserved for the Seeed Studio XIAO ESP32-C6 microcontroller (castellated pads), battery power pins, and optional tactile pushbutton pads (D7 / PB09, omitted in the standard assembly).
 
 ## Files Included
+- `SPEC-P6_Schematic.pdf`: Complete electronic circuit schematic of the SPEC-P6 sensor node (English).
 - `SPEC-P6_node.zip`: PCB fabrication package containing RS-274X Gerber and Excellon drill files ready for PCB manufacturing.
 - `SPEC-P6_BOM.xlsx`: Complete Bill of Materials with LCSC part numbers and cost breakdowns for a single sensor node (US$39.78) and the full multisite system (US$128.34).
 - `BOM_JLCPCB.xlsx`: Assembly BOM formatted for JLCPCB SMT service.

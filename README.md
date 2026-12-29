@@ -21,10 +21,10 @@ The platform operates under a star network topology where a central Coordinator 
 
 The repository is organized into the following directories:
 
-- `/hardware/`: Custom PCB fabrication archive (`SPEC-P6_node.zip`), detailed Bills of Materials (`SPEC-P6_BOM.xlsx`, `BOM_JLCPCB.xlsx`), and Pick-and-Place coordinates (`Pick_and_Place.xlsx`).
+- `/hardware/`: Custom PCB fabrication archive (`SPEC-P6_node.zip`), detailed Bills of Materials (`SPEC-P6_BOM.xlsx`, `BOM_JLCPCB.xlsx`), schematics (`SPEC-P6_Schematic.pdf`), and Pick-and-Place coordinates (`Pick_and_Place.xlsx`).
 - `/mechanical/`: 3D-printable `.stl` enclosure files (`/mechanical/STL_Files/`) and FDM printing parameters (`mechanical/README.md`) for the retroauricular, wrist, and index finger enclosures.
 - `/firmware/`: C++/Arduino FreeRTOS source code for the Sensor Nodes (`firmware/sensor_node/sensor_node.ino`), the Coordinator (`firmware/coordinator/coordinator.ino`), and shared MAC address and packet definitions (`firmware/common/common_definitions.h`).
-- `/software/`: Python-based PyQt6 graphical acquisition suite (`software/acquisition_gui/spec_p6_acquisition_suite.py`), battery discharge logger (`software/battery_logger.py`), and `requirements.txt`.
+- `/software/`: Python-based PyQt6 graphical acquisition suite (`software/acquisition_gui/spec_p6_acquisition_suite.py`), battery discharge logger (`software/battery_logger.py`), and dependency list (`software/acquisition_gui/requirements.txt`).
 - `/figures/`: Hardware overview and reference figures.
 - `/protocols/`: Markdown documentation describing acquisition, ESP-NOW communication, packet format, and hardware TTL synchronization procedures.
 - `/data/`: Battery discharge characterization dataset (`SPEC_P6_BatteryDischarge.csv`).
@@ -54,16 +54,16 @@ To deploy and operate the SPEC-P6 platform:
 
 ## How to Cite
 
-If you use SPEC-P6 in your academic research, please cite it using the repository's DOI:
+If you use SPEC-P6 in your academic research, please cite the accompanying manuscript and permanent Zenodo archive:
 
-> Navarro-Torres, A., Rosas-Agraz, F., Vélez-Pérez, H. A., Romo-Vázquez, R., & Guzmán-Quezada, E. E. (2026). SPEC-P6: An open-source synchronized wearable platform for multisite photoplethysmography and inertial sensing. Zenodo. https://doi.org/10.5281/zenodo.22048826
+> Navarro-Torres, A., Rosas-Agraz, F., Ballesteros Ayala, C. S., Romo-Vázquez, R., Vélez-Pérez, H., & Guzmán-Quezada, E. (2026). *SPEC-P6: Development of an open-source wearable platform for multisite photoplethysmography and inertial sensing with external synchronization.* Manuscript submitted to *HardwareX* (Elsevier). Open-source repository: https://doi.org/10.5281/zenodo.22048826
 
-See the `CITATION.cff` file for more details.
+See the `CITATION.cff` file for machine-readable citation metadata.
 
 ## License
 
-To cover hardware, software, and documentation consistently with the accompanying *HardwareX* publication, this repository uses the following open-source licenses:
+To cover hardware, software, and documentation consistently with the accompanying *HardwareX* submission, this repository uses the following open-source licenses:
 
 - **Hardware (`/hardware/`):** Licensed under the CERN Open Hardware Licence Version 2 – Strongly Reciprocal (**CERN-OHL-S v2**, https://ohwr.org/cernohl).
 - **Software and Firmware (`/software/`, `/firmware/`):** Licensed under the [**MIT License**](LICENSE).
-- **Documentation and CAD Models (`/mechanical/`, `/protocols/`, `/documentation/`):** Licensed under Creative Commons Attribution 4.0 International (**CC-BY-4.0**, https://creativecommons.org/licenses/by/4.0/).
+- **Documentation and CAD Models (`/mechanical/`, `/protocols/`):** Licensed under Creative Commons Attribution 4.0 International (**CC-BY-4.0**, https://creativecommons.org/licenses/by/4.0/).
